@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ExperienceMap } from "@/components/ExperienceMap";
 import { GuildSection } from "@/components/GuildSection";
 import { OnlineSection } from "@/components/OnlineSection";
 import { PlayerDialog } from "@/components/PlayerDialog";
@@ -21,7 +22,7 @@ import type { CronStatus } from "@/lib/cron-log";
 import type { Leaderboard, PlayerRow } from "@/lib/stats";
 
 type Board = Leaderboard & { sync: { running: boolean; page: number; totalPages: number } };
-type ActiveView = "general" | "guilds" | "online";
+type ActiveView = "general" | "guilds" | "online" | "map";
 type PeriodKey = "day" | "week" | "month";
 type SortKey = "rank" | "perHour" | PeriodKey;
 type Sort = { key: SortKey; dir: "asc" | "desc" };
@@ -143,6 +144,8 @@ export function Dashboard() {
         setActiveView("guilds");
       } else if (params.get("vista") === "en-linea") {
         setActiveView("online");
+      } else if (params.get("vista") === "mapa") {
+        setActiveView("map");
       }
     }, 0);
     return () => clearTimeout(initUrl);
@@ -160,6 +163,7 @@ export function Dashboard() {
       url.searchParams.delete("gremio");
       url.searchParams.delete("modo");
       if (next === "online") url.searchParams.set("vista", "en-linea");
+      else if (next === "map") url.searchParams.set("vista", "mapa");
       else url.searchParams.delete("vista");
     }
     window.history.replaceState(null, "", `${url.pathname}${url.search}`);
@@ -411,6 +415,7 @@ export function Dashboard() {
               ["general", "tab-general", "panel-general", "General", "Ranking general"],
               ["guilds", "tab-guilds", "panel-guilds", "Gremios", "Ranking por gremio"],
               ["online", "tab-online", "panel-online", "En línea", "Jugadores en línea"],
+              ["map", "tab-map", "panel-map", "Mapa", "Mapa del top 200"],
             ] as const
           ).map(([key, id, panel, shortLabel, longLabel]) => {
             const active = activeView === key;
@@ -463,6 +468,14 @@ export function Dashboard() {
               timeZone={timeZone}
               now={now}
               boardPlayers={players}
+              onSelectPlayer={openPlayerFromGuild}
+            />
+          </div>
+        ) : activeView === "map" ? (
+          <div id="panel-map" role="tabpanel" aria-labelledby="tab-map">
+            <ExperienceMap
+              players={players}
+              loading={!board}
               onSelectPlayer={openPlayerFromGuild}
             />
           </div>
