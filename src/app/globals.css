@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0c0e11;
+  --color-panel: #14171c;
+  --color-raised: #1c2028;
+  --color-line: #2b303a;
+  --color-fg: #ece8df;
+  --color-dim: #a3a8b3;
+  --color-gold: #e9b44c;
+  --color-gain: #62d391;
+  --color-loss: #ff7a6b;
+
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-chakra), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-ink);
+}
+
+/* Keep the page still while the player sheet is open. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(1100px 420px at 12% -8%, rgb(233 180 76 / 0.09), transparent 62%),
+    var(--color-ink);
+  background-repeat: no-repeat;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+button,
+select,
+a {
+  touch-action: manipulation;
+}
+
+button:not(:disabled),
+select {
+  cursor: pointer;
+}
+
+::selection {
+  background: rgb(233 180 76 / 0.35);
+}
