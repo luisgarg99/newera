@@ -17,6 +17,7 @@ import {
   normalize,
   relativeTime,
 } from "@/lib/format";
+import type { CronStatus } from "@/lib/cron-log";
 import type { Leaderboard, PlayerRow } from "@/lib/stats";
 
 type Board = Leaderboard & { sync: { running: boolean; page: number; totalPages: number } };
@@ -52,6 +53,31 @@ export function Dashboard() {
   const [setupIssue, setSetupIssue] = useState<"db_not_configured" | "db_unreachable" | null>(
     null,
   );
+  const [cronStatus, setCronStatus] = useState<CronStatus | null>(null);
+
+  // On Vercel readings depend on the external cron: keep an eye on it.
+  useEffect(() => {
+    let cancelled = false;
+    const loadCron = async () => {
+      try {
+        const res = await fetch("/api/cron/status", { cache: "no-store" });
+        if (!res.ok) return;
+        const body = (await res.json()) as CronStatus;
+        if (!cancelled) setCronStatus(body);
+      } catch {
+        // The indicator is optional; ignore network errors.
+      }
+    };
+    const first = setTimeout(() => void loadCron(), 0);
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") void loadCron();
+    }, 60_000);
+    return () => {
+      cancelled = true;
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, []);
   const [slow, setSlow] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
@@ -329,6 +355,7 @@ export function Dashboard() {
                     ? `Actualizado ${relativeTime(board.tracking.lastSyncAt, now)} · lectura cada 5 min`
                     : "Sin datos todavía"}
             </p>
+            {cronStatus?.mode === "cron" && <CronIndicator status={cronStatus} now={now} />}
             <button
               type="button"
               onClick={refresh}
@@ -1042,6 +1069,42 @@ function Panel({
         {action}
       </button>
     </div>
+  );
+}
+
+function CronIndicator({ status, now }: { status: CronStatus; now: number }) {
+  const RECENT_MS = 12 * 60_000;
+  const lastOkMs = status.lastOkAt ? Date.parse(status.lastOkAt) : 0;
+  const last = status.lastCall;
+  const lastMs = last ? Date.parse(last.at) : 0;
+
+  let ok = false;
+  let text: string;
+  if (last && last.result !== "ok" && now - lastMs < RECENT_MS && lastMs >= lastOkMs) {
+    text =
+      last.result === "bad_key"
+        ? "El cron llama con una clave que no coincide con CRON_SECRET"
+        : "El cron llama sin la clave (?key=)";
+  } else if (lastOkMs && now - lastOkMs < RECENT_MS) {
+    ok = true;
+    text = `Lecturas automáticas activas · cron ${relativeTime(status.lastOkAt, now)}`;
+  } else if (lastOkMs) {
+    text = `El cron no llama desde ${relativeTime(status.lastOkAt, now)}`;
+  } else {
+    text = "El cron aún no ha llamado: solo se lee con la página abierta";
+  }
+
+  return (
+    <p
+      role="status"
+      className={`flex items-center gap-1.5 text-xs lg:justify-end ${ok ? "text-gain" : "text-loss"}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`size-1.5 shrink-0 rounded-full ${ok ? "bg-gain" : "bg-loss"}`}
+      />
+      {text}
+    </p>
   );
 }
 

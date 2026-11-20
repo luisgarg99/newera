@@ -96,6 +96,22 @@ export const syncRuns = pgTable(
   ],
 );
 
+/**
+ * Calls to /api/cron, so the page can show whether the external scheduler
+ * reaches it and whether its key is accepted. Only the latest ~500 are kept.
+ * `result`: 'ok' | 'missing_key' | 'bad_key'
+ */
+export const cronCalls = pgTable(
+  "cron_calls",
+  {
+    id: serial("id").primaryKey(),
+    calledAt: timestamp("called_at", { withTimezone: true }).notNull(),
+    result: text("result").notNull(),
+    userAgent: text("user_agent"),
+  },
+  (t) => [index("cron_calls_time_idx").on(t.calledAt)],
+);
+
 /** Guilds on Endora (PvP) fetched from /api/guilds?serverId=3. */
 export const guilds = pgTable("guilds", {
   guildId: integer("guild_id").primaryKey(),

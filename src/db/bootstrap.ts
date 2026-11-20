@@ -80,6 +80,14 @@ export function ensureDatabaseSchema(): Promise<void> {
          AND id <> (SELECT max(id) FROM sync_runs WHERE status = 'running');
       CREATE UNIQUE INDEX IF NOT EXISTS sync_runs_one_running_idx ON sync_runs (status) WHERE status = 'running';
 
+      CREATE TABLE IF NOT EXISTS cron_calls (
+        id serial PRIMARY KEY,
+        called_at timestamptz NOT NULL,
+        result text NOT NULL,
+        user_agent text
+      );
+      CREATE INDEX IF NOT EXISTS cron_calls_time_idx ON cron_calls (called_at);
+
       CREATE TABLE IF NOT EXISTS guilds (
         guild_id integer PRIMARY KEY,
         name text NOT NULL,

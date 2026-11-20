@@ -41,7 +41,7 @@ Vercel no mantiene un proceso encendido, así que las lecturas de cada 5 minutos
 3. **Base de datos:** en el proyecto de Vercel, *Storage → Create Database → Neon (Postgres)* → *Connect*. Se crea la variable `DATABASE_URL`. Las tablas se crean solas.
 4. **Clave del cron:** *Settings → Environment Variables* → añade `CRON_SECRET` con una clave larga inventada.
 5. **Redeploy:** *Deployments → ⋯ → Redeploy* para que tome las variables.
-6. **Lecturas cada 5 min:** el plan Hobby solo permite crons diarios, así que usa un programador gratuito como [cron-job.org](https://cron-job.org) con la URL `https://TU-PROYECTO.vercel.app/api/cron?key=TU_CRON_SECRET` cada 5 minutos.
+6. **Lecturas cada 5 min:** el plan Hobby solo permite crons diarios, así que usa un programador gratuito como [cron-job.org](https://cron-job.org) con la URL `https://TU-PROYECTO.vercel.app/api/cron?key=TU_CRON_SECRET` cada 5 minutos. Usa una clave solo con letras y números (símbolos como `#`, `&` o `+` rompen la URL). La ruta responde al instante y la lectura continúa en segundo plano, así que el límite de 30 s de cron-job.org no la corta.
 
 > Cada lectura tarda ~70 s porque el juego limita la velocidad de las consultas. En el plan gratuito de Vercel eso consume buena parte de la memoria incluida al mes; si Vercel pausa el proyecto, usa el plan Pro o un servidor con proceso permanente (Docker Compose, arriba), que no necesita el cron externo.
 
@@ -89,4 +89,5 @@ Vercel no mantiene un proceso encendido, así que las lecturas de cada 5 minutos
 | `/api/guilds/activity?window=24h\|7d\|30d&tz=...` | `GET` / `POST` | Radar de entradas, salidas, cambios de bando y crecimiento de gremios |
 | `/api/online?tz=...` | `GET` | Jugadores en línea, horas jugadas hoy (se reinicia a las 00:00 locales), sesión actual y conectados por hora/gremio |
 | `/api/cron` | `GET` | Lectura programada para hosts sin proceso permanente (Vercel); protegida con `CRON_SECRET` |
+| `/api/cron/status` | `GET` | Últimas llamadas del cron (sin datos secretos): si llega y si su clave es correcta |
 | `/api/health` | `GET` | Healthcheck de servidor y conexión a PostgreSQL |
