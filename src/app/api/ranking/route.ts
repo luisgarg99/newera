@@ -1,3 +1,4 @@
+import { classifyDatabaseError } from "@/db";
 import { ensureDatabaseSchema } from "@/db/bootstrap";
 import { runInBackground } from "@/lib/background";
 import { getLeaderboard, resolveTimeZone } from "@/lib/stats";
@@ -28,6 +29,19 @@ export async function GET(request: Request) {
     );
   } catch (err) {
     console.error("[grindhero] /api/ranking", err);
+    const kind = classifyDatabaseError(err);
+    if (kind) {
+      return Response.json(
+        {
+          error:
+            kind === "not_configured"
+              ? "Falta conectar la base de datos."
+              : "No se pudo conectar con la base de datos.",
+          code: kind === "not_configured" ? "db_not_configured" : "db_unreachable",
+        },
+        { status: 503 },
+      );
+    }
     return Response.json({ error: "No se pudo cargar el ranking." }, { status: 500 });
   }
 }

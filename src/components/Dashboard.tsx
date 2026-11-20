@@ -49,6 +49,9 @@ export function Dashboard() {
   });
   const [board, setBoard] = useState<Board | null>(null);
   const [loadError, setLoadError] = useState(false);
+  const [setupIssue, setSetupIssue] = useState<"db_not_configured" | "db_unreachable" | null>(
+    null,
+  );
   const [slow, setSlow] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
@@ -73,10 +76,17 @@ export function Dashboard() {
       const res = await fetch(`/api/ranking?tz=${encodeURIComponent(timeZone)}`, {
         cache: "no-store",
       });
-      if (!res.ok) throw new Error(String(res.status));
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { code?: string } | null;
+        setSetupIssue(
+          body?.code === "db_not_configured" || body?.code === "db_unreachable" ? body.code : null,
+        );
+        throw new Error(String(res.status));
+      }
       const next = (await res.json()) as Board;
       setBoard(next);
       setLoadError(false);
+      setSetupIssue(null);
       setNow(Date.now());
 
       // Tell the user how the scan they asked for ended (a failure is shown
@@ -310,7 +320,9 @@ export function Dashboard() {
           <div className="flex flex-col items-start gap-3 lg:items-end">
             <p className="text-sm text-dim lg:text-right">
               {!board
-                ? "Conectando…"
+                ? setupIssue
+                  ? "Configuración pendiente"
+                  : "Conectando…"
                 : syncRunning
                   ? `Leyendo el ranking del juego: ${progress}`
                   : board.tracking.lastSyncAt
@@ -431,7 +443,17 @@ export function Dashboard() {
           <div id="panel-general" role="tabpanel" aria-labelledby="tab-general">
         {!board && !loadError && <LoadingState slow={slow} />}
 
-        {!board && loadError && (
+        {!board && loadError && setupIssue && (
+          <SetupPanel
+            issue={setupIssue}
+            onRetry={() => {
+              setLoadError(false);
+              void load();
+            }}
+          />
+        )}
+
+        {!board && loadError && !setupIssue && (
           <Panel
             title="No se pudo cargar el ranking"
             body="Hubo un problema al conectar con el servidor. Comprueba tu conexión y vuelve a intentarlo."
@@ -1018,6 +1040,51 @@ function Panel({
         className="mt-5 h-11 rounded-md bg-gold px-5 font-display font-semibold text-ink transition-colors hover:bg-[#f3c466]"
       >
         {action}
+      </button>
+    </div>
+  );
+}
+
+function SetupPanel({
+  issue,
+  onRetry,
+}: {
+  issue: "db_not_configured" | "db_unreachable";
+  onRetry: () => void;
+}) {
+  const missing = issue === "db_not_configured";
+  return (
+    <div role="alert" className="rounded-lg border border-gold/40 bg-panel px-6 py-8 sm:px-8">
+      <p className="font-display text-xs font-semibold tracking-[0.14em] text-gold uppercase">
+        Configuración pendiente
+      </p>
+      <h2 className="mt-2 font-display text-2xl font-semibold text-balance">
+        {missing ? "Falta conectar la base de datos" : "No se pudo conectar con la base de datos"}
+      </h2>
+      <p className="mt-2 max-w-2xl text-pretty text-dim">
+        {missing
+          ? "La página está publicada, pero todavía no tiene dónde guardar las lecturas del juego."
+          : "Hay una cadena de conexión configurada, pero la base de datos no responde o la rechaza. Revisa que esté activa y que la variable DATABASE_URL sea correcta."}
+      </p>
+      {missing && (
+        <ol className="mt-4 max-w-2xl list-decimal space-y-1.5 pl-5 text-sm text-fg">
+          <li>
+            En Vercel, abre tu proyecto y ve a <strong>Storage → Create Database → Neon</strong>.
+            Créala y pulsa <strong>Connect</strong>.
+          </li>
+          <li>
+            Ve a <strong>Deployments</strong>, abre el menú ⋯ del último despliegue y pulsa{" "}
+            <strong>Redeploy</strong>: las variables nuevas solo se aplican a despliegues nuevos.
+          </li>
+          <li>Cuando termine, vuelve a esta página. Las tablas se crean solas.</li>
+        </ol>
+      )}
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-6 h-11 rounded-md bg-gold px-5 font-display font-semibold text-ink transition-colors hover:bg-[#f3c466]"
+      >
+        Volver a comprobar
       </button>
     </div>
   );
