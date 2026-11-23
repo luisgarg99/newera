@@ -2,25 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { classColor } from "@/lib/class-colors";
-import { className as classLabel, formatNumber } from "@/lib/format";
+import { className as classLabel, formatGain, formatNumber, gainTone } from "@/lib/format";
 import type { PlayerRow } from "@/lib/stats";
 
 const TOP_N = 200;
-
-const es1 = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
-const es2 = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
-
-/**
- * Large EXP amounts in one consistent unit (Intl's compact Spanish format
- * switches between "6634 M" and "14,7 mil M", which is confusing side by side).
- */
-function formatExp(n: number): string {
-  const a = Math.abs(n);
-  if (a >= 1e9) return `${(a >= 1e11 ? es1 : es2).format(n / 1e9)} mil M`;
-  if (a >= 1e6) return `${es1.format(n / 1e6)} M`;
-  if (a >= 1e3) return `${es1.format(n / 1e3)} mil`;
-  return es1.format(n);
-}
 const PAD = 18;
 /** Below this width the map turns vertical so it can use the page's height. */
 const VERTICAL_BREAKPOINT = 640;
@@ -28,9 +13,20 @@ const VERTICAL_LENGTH = 1100;
 const LABEL_W = 60;
 const AXIS_H = 34;
 const MAX_SWARM_HEIGHT = 560;
+/** Playback: 3.4 s climb + 0.9 s hold at the end before looping. */
+const ANIM_CLIMB_MS = 3_400;
+const ANIM_HOLD_MS = 900;
 
 type ScaleMode = "linear" | "log";
-type Dot = { p: PlayerRow; x: number; y: number };
+type PeriodKey = "day" | "week" | "month";
+
+const PERIOD_LABEL: Record<PeriodKey, string> = {
+  day: "Hoy",
+  week: "Esta semana",
+  month: "Este mes",
+};
+
+type Dot = { p: PlayerRow; x: number; y: number; x0: number; y0: number };
 type Tick = { value: number; pos: number };
 
 type Layout = {
@@ -49,6 +45,21 @@ type Props = {
   loading: boolean;
   onSelectPlayer: (player: PlayerRow) => void;
 };
+
+const es1 = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
+const es2 = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
+
+/**
+ * Large EXP amounts in one consistent unit (Intl's compact Spanish format
+ * switches between "6634 M" and "14,7 mil M", which is confusing side by side).
+ */
+function formatExp(n: number): string {
+  const a = Math.abs(n);
+  if (a >= 1e9) return `${(a >= 1e11 ? es1 : es2).format(n / 1e9)} mil M`;
+  if (a >= 1e6) return `${es1.format(n / 1e6)} M`;
+  if (a >= 1e3) return `${es1.format(n / 1e3)} mil`;
+  return es1.format(n);
+}
 
 function niceStep(raw: number): number {
   const pow = 10 ** Math.floor(Math.log10(raw));
@@ -93,19 +104,27 @@ function swarm(items: { id: number; m: number }[], r: number) {
   return { out, maxC };
 }
 
-function computeLayout(top: PlayerRow[], width: number, scaleMode: ScaleMode): Layout | null {
+function computeLayout(
+  top: PlayerRow[],
+  width: number,
+  scaleMode: ScaleMode,
+  period: PeriodKey,
+): Layout | null {
   if (width <= 0 || top.length === 0) return null;
   const vertical = width < VERTICAL_BREAKPOINT;
 
-  const values = top.map((p) => p.exp);
-  const minV = Math.min(...values);
-  const maxV = Math.max(...values);
+  // Include period-start values so trails never fall off the start of the axis.
+  const endVals = top.map((p) => p.exp);
+  const startVals = top.map((p) => Math.max(1, p.exp - p[period]));
+  const minV = Math.min(...endVals, ...startVals);
+  const maxV = Math.max(...endVals, ...startVals);
   const lo = Math.log(Math.max(minV, 1));
   const hi = Math.log(Math.max(maxV, 1));
   const toUnit = (v: number) => {
     if (maxV === minV) return 0.5;
-    if (scaleMode === "log") return (Math.log(Math.max(v, 1)) - lo) / (hi - lo);
-    return (v - minV) / (maxV - minV);
+    const clamped = Math.min(maxV, Math.max(minV, v));
+    if (scaleMode === "log") return (Math.log(Math.max(clamped, 1)) - lo) / (hi - lo);
+    return (clamped - minV) / (maxV - minV);
   };
 
   const mainLen = vertical ? VERTICAL_LENGTH : width - 2 * PAD;
@@ -151,7 +170,14 @@ function computeLayout(top: PlayerRow[], width: number, scaleMode: ScaleMode): L
       r,
       dots: top.map((p) => {
         const pos = res.out.get(p.id) ?? { m: 0, c: 0 };
-        return { p, x: cx + pos.c, y: PAD + (mainLen - pos.m) };
+        const m0 = toUnit(Math.max(1, p.exp - p[period])) * mainLen;
+        return {
+          p,
+          x: cx + pos.c,
+          y: PAD + (mainLen - pos.m),
+          x0: cx + pos.c,
+          y0: PAD + (mainLen - m0),
+        };
       }),
       ticks: tickValues.map((v) => ({ value: v, pos: PAD + (mainLen - toUnit(v) * mainLen) })),
       swarmTop: PAD,
@@ -167,7 +193,14 @@ function computeLayout(top: PlayerRow[], width: number, scaleMode: ScaleMode): L
     r,
     dots: top.map((p) => {
       const pos = res.out.get(p.id) ?? { m: 0, c: 0 };
-      return { p, x: PAD + pos.m, y: cy + pos.c };
+      const m0 = toUnit(Math.max(1, p.exp - p[period])) * mainLen;
+      return {
+        p,
+        x: PAD + pos.m,
+        y: cy + pos.c,
+        x0: PAD + m0,
+        y0: cy + pos.c,
+      };
     }),
     ticks: tickValues.map((v) => ({ value: v, pos: PAD + toUnit(v) * mainLen })),
     swarmTop: 8,
@@ -196,6 +229,10 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
   const [hoveredId, setHoveredId] = useState<number | null>(null);
   const [focusClass, setFocusClass] = useState<number | null>(null);
 
+  const [period, setPeriod] = useState<PeriodKey>("day");
+  const [playing, setPlaying] = useState(false);
+  const [progress, setProgress] = useState(1);
+
   useEffect(() => {
     if (!container) return;
     const ro = new ResizeObserver((entries) => {
@@ -205,6 +242,21 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
     return () => ro.disconnect();
   }, [container]);
 
+  useEffect(() => {
+    if (!playing) return;
+    let raf = 0;
+    const started = performance.now();
+    const total = ANIM_CLIMB_MS + ANIM_HOLD_MS;
+    const step = (now: number) => {
+      const elapsed = (now - started) % total;
+      const raw = Math.min(1, elapsed / ANIM_CLIMB_MS);
+      setProgress(1 - (1 - raw) ** 2.2);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, period]);
+
   const top = useMemo(
     () =>
       players
@@ -213,7 +265,26 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
     [players],
   );
 
-  const layout = useMemo(() => computeLayout(top, width, scaleMode), [top, width, scaleMode]);
+  const layout = useMemo(
+    () => computeLayout(top, width, scaleMode, period),
+    [top, width, scaleMode, period],
+  );
+
+  const growth = useMemo(() => {
+    const moved = top.filter((p) => p[period] !== 0);
+    const maxAbs = Math.max(1, ...moved.map((p) => Math.abs(p[period])));
+    const topGainers = [...top]
+      .filter((p) => p[period] > 0)
+      .sort((a, b) => b[period] - a[period])
+      .slice(0, 5);
+    return {
+      gainersCount: top.filter((p) => p[period] > 0).length,
+      losersCount: top.filter((p) => p[period] < 0).length,
+      maxAbs,
+      topGainers,
+      bestIds: new Set(topGainers.slice(0, 3).map((p) => p.id)),
+    };
+  }, [top, period]);
 
   const stats = useMemo(() => {
     if (top.length < 2) return null;
@@ -224,7 +295,13 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
       const gap = top[i].exp - top[i + 1].exp;
       if (gap > maxGap.gap) maxGap = { gap, from: top[i], to: top[i + 1] };
     }
-    return { first, last, span: first.exp - last.exp, maxGap, avgGap: (first.exp - last.exp) / (top.length - 1) };
+    return {
+      first,
+      last,
+      span: first.exp - last.exp,
+      maxGap,
+      avgGap: (first.exp - last.exp) / (top.length - 1),
+    };
   }, [top]);
 
   const classes = useMemo(() => {
@@ -246,6 +323,15 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
     setHoveredId(null);
   };
 
+  const togglePlay = () => {
+    if (playing) {
+      setPlaying(false);
+    } else {
+      setProgress(0);
+      setPlaying(true);
+    }
+  };
+
   if (loading && top.length === 0) {
     return (
       <div role="status">
@@ -263,23 +349,38 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
     );
   }
 
+  const showMotion = playing || progress < 1;
+  const posOf = (d: Dot) =>
+    showMotion
+      ? { x: d.x0 + (d.x - d.x0) * progress, y: d.y0 + (d.y - d.y0) * progress }
+      : { x: d.x, y: d.y };
+
   const tooltipDot = hoveredDot && hoveredDot.p.id !== selected?.id ? hoveredDot : null;
+  const tooltipPos = tooltipDot ? posOf(tooltipDot) : null;
+  const selectedPos = selectedDot ? posOf(selectedDot) : null;
   const leader = top[0];
 
   return (
     <div>
       {/* Header */}
-      <section aria-labelledby="map-heading" className="rounded-lg border border-line bg-panel p-5 sm:p-6">
+      <section
+        aria-labelledby="map-heading"
+        className="rounded-lg border border-line bg-panel p-5 sm:p-6"
+      >
         <p className="font-display text-xs font-semibold tracking-[0.14em] text-gold uppercase">
           Top {formatNumber(top.length)} · Endora (PvP)
         </p>
-        <h2 id="map-heading" className="mt-1.5 font-display text-2xl font-bold text-balance sm:text-3xl">
+        <h2
+          id="map-heading"
+          className="mt-1.5 font-display text-2xl font-bold text-balance sm:text-3xl"
+        >
           Mapa de distancias en experiencia
         </h2>
         <p className="mt-2 max-w-3xl text-sm text-pretty text-dim sm:text-base">
           Cada punto es un jugador, colocado según su experiencia total: cuanto más separados
-          están dos puntos, más experiencia los distancia. El color indica la clase. Pulsa un
-          punto para ver a qué distancia está de los demás.
+          están dos puntos, más experiencia los distancia. El color indica la clase. Pulsa{" "}
+          <strong className="font-medium text-fg">Reproducir</strong> para ver en movimiento
+          quiénes están creciendo, o toca un punto para ver a qué distancia está de los demás.
         </p>
 
         {stats && (
@@ -310,8 +411,147 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
         )}
       </section>
 
-      {/* Controls */}
-      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      {/* Growth playback */}
+      <section
+        aria-label="Animación de crecimiento"
+        className="mt-6 rounded-lg border border-line bg-panel p-4 sm:p-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={togglePlay}
+              aria-pressed={playing}
+              className="inline-flex h-11 items-center gap-2 rounded-md bg-gold px-4 font-display font-semibold text-ink transition-colors hover:bg-[#f3c466]"
+            >
+              {playing ? (
+                <>
+                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="size-4">
+                    <path d="M5.5 4h3v12h-3V4Zm6 0h3v12h-3V4Z" />
+                  </svg>
+                  Pausar
+                </>
+              ) : (
+                <>
+                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="size-4">
+                    <path d="M6 4.5v11l9-5.5-9-5.5Z" />
+                  </svg>
+                  Reproducir crecimiento
+                </>
+              )}
+            </button>
+
+            <div
+              role="group"
+              aria-label="Período del crecimiento"
+              className="inline-flex rounded-md border border-line bg-ink p-1"
+            >
+              {(["day", "week", "month"] as const).map((k) => {
+                const active = period === k;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setPeriod(k);
+                      if (playing) setProgress(0);
+                    }}
+                    className={`min-h-9 rounded px-3 text-sm font-medium whitespace-nowrap transition-colors ${
+                      active
+                        ? "bg-gold font-display font-semibold text-ink"
+                        : "text-dim hover:text-fg"
+                    }`}
+                  >
+                    {PERIOD_LABEL[k]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <p className="text-sm text-dim tabular-nums">
+            {growth.gainersCount > 0 ? (
+              <>
+                <span className="font-semibold text-gain">
+                  {formatNumber(growth.gainersCount)}
+                </span>{" "}
+                {growth.gainersCount === 1 ? "jugador subió" : "jugadores subieron"}
+                {growth.losersCount > 0 && (
+                  <>
+                    {" · "}
+                    <span className="font-semibold text-loss">
+                      {formatNumber(growth.losersCount)}
+                    </span>{" "}
+                    {growth.losersCount === 1 ? "bajó" : "bajaron"}
+                  </>
+                )}
+              </>
+            ) : (
+              "Aún no hay crecimiento registrado en este período"
+            )}
+          </p>
+        </div>
+
+        {/* Scrubber */}
+        <div className="mt-4 flex items-center gap-3 text-xs text-dim">
+          <span className="shrink-0">Inicio de {PERIOD_LABEL[period].toLowerCase()}</span>
+          <label htmlFor="map-scrubber" className="sr-only">
+            Avance de la animación
+          </label>
+          <input
+            id="map-scrubber"
+            type="range"
+            min={0}
+            max={1000}
+            value={Math.round(progress * 1000)}
+            onChange={(e) => {
+              setPlaying(false);
+              setProgress(Number(e.target.value) / 1000);
+            }}
+            className="h-2 flex-1 accent-[#e9b44c]"
+          />
+          <span className="shrink-0">Ahora</span>
+          {showMotion && !playing && (
+            <button
+              type="button"
+              onClick={() => setProgress(1)}
+              className="min-h-9 shrink-0 rounded-md border border-line px-2.5 text-xs font-medium text-fg transition-colors hover:bg-raised"
+            >
+              Volver al mapa normal
+            </button>
+          )}
+        </div>
+
+        {growth.topGainers.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line/70 pt-3">
+            <span className="mr-1 text-xs text-dim">Más crecieron:</span>
+            {growth.topGainers.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setSelectedId((prev) => (prev === p.id ? null : p.id))}
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors tabular-nums ${
+                  selected?.id === p.id
+                    ? "border-gold bg-gold/15 text-fg"
+                    : "border-line bg-ink/60 text-fg hover:bg-raised"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: classColor(p.classId) }}
+                />
+                <span>{p.name}</span>
+                <span className="text-gain">+{formatExp(p[period])}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Scale & player selector */}
+      <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div
           role="group"
           aria-label="Escala del mapa"
@@ -329,7 +569,9 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
               aria-pressed={scaleMode === key}
               onClick={() => setScaleMode(key)}
               className={`min-h-9 rounded px-3 text-sm font-medium whitespace-nowrap transition-colors ${
-                scaleMode === key ? "bg-gold font-display font-semibold text-ink" : "text-dim hover:text-fg"
+                scaleMode === key
+                  ? "bg-gold font-display font-semibold text-ink"
+                  : "text-dim hover:text-fg"
               }`}
             >
               {label}
@@ -363,7 +605,11 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
       )}
 
       {/* Legend */}
-      <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Clases (pulsa para resaltar)">
+      <div
+        className="mt-4 flex flex-wrap gap-1.5"
+        role="group"
+        aria-label="Clases (pulsa para resaltar)"
+      >
         {classes.map((c) => {
           const active = focusClass === c.classId;
           return (
@@ -373,7 +619,9 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
               aria-pressed={active}
               onClick={() => setFocusClass((prev) => (prev === c.classId ? null : c.classId))}
               className={`inline-flex min-h-9 items-center gap-2 rounded-md border px-2.5 text-xs font-medium transition-colors tabular-nums ${
-                active ? "border-gold bg-gold/15 text-fg" : "border-line bg-panel text-fg hover:bg-raised"
+                active
+                  ? "border-gold bg-gold/15 text-fg"
+                  : "border-line bg-panel text-fg hover:bg-raised"
               }`}
             >
               <span
@@ -407,7 +655,13 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
             {layout.ticks.map((t) =>
               layout.vertical ? (
                 <g key={t.value}>
-                  <line x1={LABEL_W} x2={layout.width - 8} y1={t.pos} y2={t.pos} className="stroke-line" />
+                  <line
+                    x1={LABEL_W}
+                    x2={layout.width - 8}
+                    y1={t.pos}
+                    y2={t.pos}
+                    className="stroke-line"
+                  />
                   <text
                     x={LABEL_W - 6}
                     y={t.pos}
@@ -420,28 +674,39 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
                 </g>
               ) : (
                 <g key={t.value}>
-                  <line x1={t.pos} x2={t.pos} y1={layout.swarmTop} y2={layout.swarmBottom} className="stroke-line" />
-                  <text x={t.pos} y={layout.swarmBottom + 20} textAnchor="middle" className="fill-dim text-[11px]">
+                  <line
+                    x1={t.pos}
+                    x2={t.pos}
+                    y1={layout.swarmTop}
+                    y2={layout.swarmBottom}
+                    className="stroke-line"
+                  />
+                  <text
+                    x={t.pos}
+                    y={layout.swarmBottom + 20}
+                    textAnchor="middle"
+                    className="fill-dim text-[11px]"
+                  >
                     {formatExp(t.value)}
                   </text>
                 </g>
               ),
             )}
 
-            {selectedDot &&
+            {selectedPos &&
               (layout.vertical ? (
                 <line
                   x1={LABEL_W}
                   x2={layout.width - 8}
-                  y1={selectedDot.y}
-                  y2={selectedDot.y}
+                  y1={selectedPos.y}
+                  y2={selectedPos.y}
                   className="stroke-gold/60"
                   strokeDasharray="4 4"
                 />
               ) : (
                 <line
-                  x1={selectedDot.x}
-                  x2={selectedDot.x}
+                  x1={selectedPos.x}
+                  x2={selectedPos.x}
                   y1={layout.swarmTop}
                   y2={layout.swarmBottom}
                   className="stroke-gold/60"
@@ -449,21 +714,65 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
                 />
               ))}
 
+            {/* Growth trails behind the dots */}
+            {showMotion &&
+              layout.dots.map((d) => {
+                const gain = d.p[period];
+                if (gain === 0) return null;
+                if (focusClass != null && d.p.classId !== focusClass) return null;
+                const cur = posOf(d);
+                if (Math.hypot(cur.x - d.x0, cur.y - d.y0) < 1.5) return null;
+                const color = gain < 0 ? "#ff7a6b" : classColor(d.p.classId);
+                return (
+                  <g key={`trail-${d.p.id}`} pointerEvents="none">
+                    <circle cx={d.x0} cy={d.y0} r={2} fill={color} fillOpacity={0.5} />
+                    <line
+                      x1={d.x0}
+                      y1={d.y0}
+                      x2={cur.x}
+                      y2={cur.y}
+                      stroke={color}
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeOpacity={0.75}
+                    />
+                  </g>
+                );
+              })}
+
             {layout.dots.map((d) => {
               const isSelected = d.p.id === selected?.id;
               const isHovered = d.p.id === hoveredId;
-              const dimmed = focusClass != null && d.p.classId !== focusClass;
+              const classDimmed = focusClass != null && d.p.classId !== focusClass;
+              const gain = d.p[period];
+              const idleDuringMotion = showMotion && gain === 0 && !isSelected && !isHovered;
+              const dimmed = classDimmed || idleDuringMotion;
+              const cur = posOf(d);
+              const boost =
+                showMotion && gain !== 0
+                  ? 1 + 3.5 * Math.sqrt(Math.abs(gain) / growth.maxAbs)
+                  : 0;
+              const radius = layout.r + boost + (isSelected ? 2 : 0);
+
               return (
                 <circle
                   key={d.p.id}
-                  cx={d.x}
-                  cy={d.y}
-                  r={isSelected ? layout.r + 2 : layout.r}
+                  cx={cur.x}
+                  cy={cur.y}
+                  r={radius}
                   fill={classColor(d.p.classId)}
-                  fillOpacity={dimmed ? 0.12 : 0.95}
-                  stroke={isSelected || isHovered ? "#ffffff" : "#0c0e11"}
-                  strokeWidth={isSelected ? 2.5 : isHovered ? 2 : 1}
-                  strokeOpacity={dimmed && !isSelected ? 0.3 : 1}
+                  fillOpacity={classDimmed ? 0.1 : idleDuringMotion ? 0.2 : 0.96}
+                  stroke={
+                    isSelected || isHovered
+                      ? "#ffffff"
+                      : showMotion && gain < 0
+                        ? "#ff7a6b"
+                        : showMotion && gain > 0
+                          ? "#ece8df"
+                          : "#0c0e11"
+                  }
+                  strokeWidth={isSelected ? 2.5 : isHovered ? 2 : showMotion && gain !== 0 ? 1.5 : 1}
+                  strokeOpacity={dimmed && !isSelected ? 0.25 : 1}
                   className="cursor-pointer"
                   onPointerEnter={(e) => {
                     if (e.pointerType === "mouse") setHoveredId(d.p.id);
@@ -474,20 +783,20 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
               );
             })}
 
-            {selectedDot && tooltipDot && (
+            {selectedPos && tooltipPos && tooltipDot && selectedDot && (
               <g pointerEvents="none">
                 <line
-                  x1={selectedDot.x}
-                  y1={selectedDot.y}
-                  x2={tooltipDot.x}
-                  y2={tooltipDot.y}
+                  x1={selectedPos.x}
+                  y1={selectedPos.y}
+                  x2={tooltipPos.x}
+                  y2={tooltipPos.y}
                   stroke="#ece8df"
                   strokeWidth={1.5}
                   strokeDasharray="3 3"
                 />
                 <text
-                  x={(selectedDot.x + tooltipDot.x) / 2}
-                  y={(selectedDot.y + tooltipDot.y) / 2 - 6}
+                  x={(selectedPos.x + tooltipPos.x) / 2}
+                  y={(selectedPos.y + tooltipPos.y) / 2 - 6}
                   textAnchor="middle"
                   className="fill-fg text-[11px] font-semibold"
                   paintOrder="stroke"
@@ -499,35 +808,56 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
               </g>
             )}
 
-            {(() => {
-              const d = dotById.get(leader.id);
-              if (!d) return null;
-              return (
-                <text
-                  x={layout.vertical ? d.x : d.x - layout.r - 6}
-                  y={layout.vertical ? d.y + layout.r + 14 : d.y - layout.r - 6}
-                  textAnchor={layout.vertical ? "middle" : "end"}
-                  className="pointer-events-none fill-gold text-[11px] font-semibold"
-                  paintOrder="stroke"
-                  stroke="#14171c"
-                  strokeWidth={4}
-                >
-                  #1 {leader.name}
-                </text>
-              );
-            })()}
+            {/* In motion mode, label the 3 biggest gainers; otherwise label #1 */}
+            {showMotion
+              ? growth.topGainers.slice(0, 3).map((g) => {
+                  const d = dotById.get(g.id);
+                  if (!d) return null;
+                  const cur = posOf(d);
+                  return (
+                    <text
+                      key={`gainer-${g.id}`}
+                      x={layout.vertical ? cur.x : Math.min(cur.x, layout.width - 70)}
+                      y={cur.y - layout.r - 8}
+                      textAnchor="middle"
+                      className="pointer-events-none fill-gain text-[11px] font-semibold"
+                      paintOrder="stroke"
+                      stroke="#14171c"
+                      strokeWidth={4}
+                    >
+                      {g.name} +{formatExp(g[period])}
+                    </text>
+                  );
+                })
+              : (() => {
+                  const d = dotById.get(leader.id);
+                  if (!d) return null;
+                  return (
+                    <text
+                      x={layout.vertical ? d.x : d.x - layout.r - 6}
+                      y={layout.vertical ? d.y + layout.r + 14 : d.y - layout.r - 6}
+                      textAnchor={layout.vertical ? "middle" : "end"}
+                      className="pointer-events-none fill-gold text-[11px] font-semibold"
+                      paintOrder="stroke"
+                      stroke="#14171c"
+                      strokeWidth={4}
+                    >
+                      #1 {leader.name}
+                    </text>
+                  );
+                })()}
           </svg>
         ) : (
           <div aria-hidden="true" className="h-80 motion-safe:animate-pulse" />
         )}
 
-        {layout && tooltipDot && (
+        {layout && tooltipDot && tooltipPos && (
           <div
             className="pointer-events-none absolute z-10 w-56 rounded-md border border-line bg-ink/95 p-3 text-sm shadow-xl"
             style={{
-              left: Math.min(Math.max(tooltipDot.x + 12, 8), layout.width - 232),
-              top: tooltipDot.y > 150 ? tooltipDot.y - 12 : tooltipDot.y + 16,
-              transform: tooltipDot.y > 150 ? "translateY(-100%)" : undefined,
+              left: Math.min(Math.max(tooltipPos.x + 12, 8), layout.width - 232),
+              top: tooltipPos.y > 150 ? tooltipPos.y - 12 : tooltipPos.y + 16,
+              transform: tooltipPos.y > 150 ? "translateY(-100%)" : undefined,
             }}
           >
             <p className="flex items-center gap-2 font-medium text-fg">
@@ -544,6 +874,11 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
               {classLabel(tooltipDot.p.classId)} · Nv. {formatNumber(tooltipDot.p.level)}
             </p>
             <p className="mt-1 tabular-nums text-fg">{formatNumber(tooltipDot.p.exp)} EXP</p>
+            {tooltipDot.p[period] !== 0 && (
+              <p className={`text-xs font-medium tabular-nums ${gainTone(tooltipDot.p[period])}`}>
+                {PERIOD_LABEL[period]}: {formatGain(tooltipDot.p[period])} EXP
+              </p>
+            )}
             <p className="mt-1 text-xs tabular-nums text-gold">
               {selected
                 ? tooltipDot.p.exp >= selected.exp
@@ -558,14 +893,19 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
       </div>
       {layout && (
         <p className="mt-2 text-xs text-dim">
-          {layout.vertical
-            ? "Arriba, más experiencia. Los puntos se apilan a los lados cuando están muy cerca."
-            : "A la derecha, más experiencia. Los puntos se apilan arriba y abajo cuando están muy cerca."}
+          {showMotion
+            ? "La estela muestra el recorrido desde el inicio del período; el punto es más grande cuanto más creció el jugador, y los que no se movieron quedan atenuados."
+            : layout.vertical
+              ? "Arriba, más experiencia. Los puntos se apilan a los lados cuando están muy cerca."
+              : "A la derecha, más experiencia. Los puntos se apilan arriba y abajo cuando están muy cerca."}
         </p>
       )}
 
       {/* Selected player */}
-      <section aria-labelledby="map-selected" className="mt-6 rounded-lg border border-line bg-panel p-5">
+      <section
+        aria-labelledby="map-selected"
+        className="mt-6 rounded-lg border border-line bg-panel p-5"
+      >
         <h3 id="map-selected" className="sr-only">
           Distancias del jugador seleccionado
         </h3>
@@ -591,6 +931,11 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
                 <p className="mt-0.5 text-sm text-dim tabular-nums">
                   {classLabel(selected.classId)} · Nivel {formatNumber(selected.level)} ·{" "}
                   {formatNumber(selected.exp)} EXP
+                  {selected[period] !== 0 && (
+                    <span className={`ml-1.5 font-medium ${gainTone(selected[period])}`}>
+                      ({PERIOD_LABEL[period].toLowerCase()}: {formatGain(selected[period])})
+                    </span>
+                  )}
                 </p>
               </div>
               <div className="flex gap-2">
@@ -615,11 +960,14 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
               <div className="rounded-md border border-line bg-ink/50 p-3">
                 <dt className="text-xs text-dim">Distancia al #1</dt>
                 <dd className="mt-0.5 font-display text-lg font-semibold tabular-nums">
-                  {selected.rank === 1 ? "Es el líder" : `${formatExp(leader.exp - selected.exp)} EXP`}
+                  {selected.rank === 1
+                    ? "Es el líder"
+                    : `${formatExp(leader.exp - selected.exp)} EXP`}
                 </dd>
                 {selected.rank !== 1 && (
                   <p className="text-xs text-dim tabular-nums">
-                    {formatNumber(leader.level - selected.level)} niveles por debajo de {leader.name}
+                    {formatNumber(leader.level - selected.level)} niveles por debajo de{" "}
+                    {leader.name}
                   </p>
                 )}
               </div>
@@ -640,7 +988,9 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
                         #{other.rank} {other.name} ({classLabel(other.classId)})
                       </p>
                       {label === "Al de arriba" && (
-                        <p className="mt-1 text-xs text-gold">{catchUpText(selected, other) ?? ""}</p>
+                        <p className="mt-1 text-xs text-gold">
+                          {catchUpText(selected, other) ?? ""}
+                        </p>
                       )}
                     </>
                   ) : (
@@ -673,7 +1023,9 @@ export function ExperienceMap({ players, loading, onSelectPlayer }: Props) {
                         style={{ backgroundColor: classColor(p.classId) }}
                       />
                       <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                      <span className={`shrink-0 tabular-nums ${above ? "text-loss" : "text-gain"}`}>
+                      <span
+                        className={`shrink-0 tabular-nums ${above ? "text-loss" : "text-gain"}`}
+                      >
                         {above ? "+" : "−"}
                         {formatExp(Math.abs(p.exp - selected.exp))}
                       </span>
