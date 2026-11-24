@@ -1,0 +1,2543 @@
+[
+  {
+    "id": 4,
+    "titleName": "Fundador",
+    "description": "Estuviste allí cuando todo comenzó, y fuiste de los que ayudaron a construir todo.",
+    "acquisitionType": "unknown",
+    "requirementsCount": 0,
+    "requiredStars": null,
+    "requiredKills": null,
+    "monster": null,
+    "bonuses": [
+      {
+        "effect": "Experience",
+        "power": 5,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100001,
+    "titleName": "Juramento de las Alcantarillas",
+    "description": "Bajo los adoquines del reino, solo tu nombre basta para hacer retroceder a las camadas.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 1,
+      "name": "Rata",
+      "avatar": "icons/monsters/1.png",
+      "category": "Rats",
+      "experience": 10,
+      "maxHealth": 25,
+      "defense": 1,
+      "armor": 0,
+      "speed": 85,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "Experience",
+        "power": 8,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100002,
+    "titleName": "La Última Vértebra",
+    "description": "Cuando los muertos se alzaron, les enseñaste que hasta una segunda vida tiene un último hueso.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 2,
+      "name": "Esqueleto",
+      "avatar": "icons/monsters/2.png",
+      "category": "Skeletons",
+      "experience": 12,
+      "maxHealth": 30,
+      "defense": 2,
+      "armor": 0,
+      "speed": 100,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "DefenseBreak",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100003,
+    "titleName": "La Risa Robada",
+    "description": "Las pequeñas carcajadas del infierno cesan cuando se acercan tus botas.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 3,
+      "name": "Diablillo",
+      "avatar": "icons/monsters/3.png",
+      "category": "Imps",
+      "experience": 12,
+      "maxHealth": 30,
+      "defense": 1,
+      "armor": 1,
+      "speed": 95,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "AbilityCooldown",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100004,
+    "titleName": "Azote de las Cloacas",
+    "description": "Ni los colmillos deformes ni el hambre desmedida resistieron tu vigilia en los túneles olvidados.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 4,
+      "name": "Rata Mutante",
+      "avatar": "icons/monsters/4.png",
+      "category": "Rats",
+      "experience": 13,
+      "maxHealth": 33,
+      "defense": 2,
+      "armor": 1,
+      "speed": 95,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "ConditionReduction",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100005,
+    "titleName": "Acero sin Tumba",
+    "description": "Atravesaste filas de espadas muertas y devolviste a sus portadores al silencio.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 5,
+      "name": "Esqueleto Guerrero",
+      "avatar": "icons/monsters/5.png",
+      "category": "Skeletons",
+      "experience": 14,
+      "maxHealth": 35,
+      "defense": 3,
+      "armor": 0,
+      "speed": 110,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "PhysicalDamage",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100006,
+    "titleName": "Freno de la Furia",
+    "description": "La violencia que aterrorizaba a los viajeros encontró en ti una mano que no temblaba.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 6,
+      "name": "Diablillo Violento",
+      "avatar": "icons/monsters/6.png",
+      "category": "Imps",
+      "experience": 15,
+      "maxHealth": 38,
+      "defense": 3,
+      "armor": 0,
+      "speed": 105,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "PhysicalReduction",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100007,
+    "titleName": "Exorcista de las Profundidades",
+    "description": "Seguiste el chillido más allá de la podredumbre y arrancaste de la oscuridad el mal que lo poseía.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 7,
+      "name": "Rata Demoníaca",
+      "avatar": "icons/monsters/7.png",
+      "category": "Rats",
+      "experience": 16,
+      "maxHealth": 40,
+      "defense": 3,
+      "armor": 1,
+      "speed": 105,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "MagicDamage",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100008,
+    "titleName": "Mando del Silencio",
+    "description": "El último gesto del comandante muerto fue ordenar la retirada ante tu espada.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 8,
+      "name": "Líder Esqueleto",
+      "avatar": "icons/monsters/8.png",
+      "category": "Skeletons",
+      "experience": 17,
+      "maxHealth": 43,
+      "defense": 3,
+      "armor": 0,
+      "speed": 120,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "SummonDamage",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100009,
+    "titleName": "Cenizas de la Burla",
+    "description": "Las burlas del abismo acabaron convertidas en brasas frías bajo tus pies.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 9,
+      "name": "Diablillo Infernal",
+      "avatar": "icons/monsters/9.png",
+      "category": "Imps",
+      "experience": 17,
+      "maxHealth": 43,
+      "defense": 3,
+      "armor": 1,
+      "speed": 115,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "MagicReduction",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100010,
+    "titleName": "Poda de la Ruina",
+    "description": "Tu paso por el bosque podrido dejó raíces rotas donde antes solo crecía el miedo.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 10,
+      "name": "Pudremadera",
+      "avatar": "icons/monsters/10.png",
+      "category": "Rotwoods",
+      "experience": 18,
+      "maxHealth": 45,
+      "defense": 3,
+      "armor": 1,
+      "speed": 110,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "HealthPotion",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100011,
+    "titleName": "Peaje de Hierro",
+    "description": "Los saqueadores aprendieron que algunos caminos les cobran un peaje, y ese peaje lleva tu nombre.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 11,
+      "name": "Goblin",
+      "avatar": "icons/monsters/11.png",
+      "category": "Goblins",
+      "experience": 15,
+      "maxHealth": 38,
+      "defense": 3,
+      "armor": 0,
+      "speed": 105,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "LootChance",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100012,
+    "titleName": "Colmillo en el Estandarte",
+    "description": "Un trofeo en tu estandarte cuenta mejor que cualquier bardo cómo terminó la batalla.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 12,
+      "name": "Orco",
+      "avatar": "icons/monsters/12.png",
+      "category": "Orcs",
+      "experience": 18,
+      "maxHealth": 45,
+      "defense": 3,
+      "armor": 1,
+      "speed": 115,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "CriticalDamage",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100013,
+    "titleName": "Savia del Crepúsculo",
+    "description": "Atravesaste las ramas escarlatas e hiciste que la arboleda sangrara su último ocaso.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 13,
+      "name": "Pudremadera Escarlata",
+      "avatar": "icons/monsters/13.png",
+      "category": "Rotwoods",
+      "experience": 19,
+      "maxHealth": 48,
+      "defense": 4,
+      "armor": 2,
+      "speed": 120,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "HealthPotion",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100014,
+    "titleName": "El Escudo Abollado",
+    "description": "Cada marca de tu escudo es una carga goblin que no logró abrirse paso.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 14,
+      "name": "Guerrero Goblin",
+      "avatar": "icons/monsters/14.png",
+      "category": "Goblins",
+      "experience": 21,
+      "maxHealth": 53,
+      "defense": 6,
+      "armor": 3,
+      "speed": 115,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "BlockChance",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100015,
+    "titleName": "El Rastro Invertido",
+    "description": "El cazador siguió huellas hasta descubrir, demasiado tarde, que alguien seguía las suyas.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 15,
+      "name": "Cazador Orco",
+      "avatar": "icons/monsters/15.png",
+      "category": "Orcs",
+      "experience": 28,
+      "maxHealth": 55,
+      "defense": 8,
+      "armor": 6,
+      "speed": 125,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "CriticalChance",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100016,
+    "titleName": "Raíz sin Sombra",
+    "description": "Ni el refugio de las copas oscuras te impidió alcanzar el corazón de aquella podredumbre.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 16,
+      "name": "Pudremadera Sombrío",
+      "avatar": "icons/monsters/16.png",
+      "category": "Rotwoods",
+      "experience": 23,
+      "maxHealth": 58,
+      "defense": 5,
+      "armor": 3,
+      "speed": 130,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "DebuffDurationReduction",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100017,
+    "titleName": "Estandartes por Tierra",
+    "description": "Los planes del general quedaron sin dueño entre los estandartes que derribaste.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 17,
+      "name": "General Goblin",
+      "avatar": "icons/monsters/17.png",
+      "category": "Goblins",
+      "experience": 25,
+      "maxHealth": 63,
+      "defense": 9,
+      "armor": 9,
+      "speed": 125,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "SelfBuffDuration",
+        "power": 8,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100018,
+    "titleName": "Trono de Colmillos",
+    "description": "Ocupaste el lugar de honor en las pesadillas de quien antes mandaba la horda.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 18,
+      "name": "Líder Orco",
+      "avatar": "icons/monsters/18.png",
+      "category": "Orcs",
+      "experience": 35,
+      "maxHealth": 88,
+      "defense": 10,
+      "armor": 10,
+      "speed": 135,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "CriticalReduction",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100019,
+    "titleName": "Acreedor de la Sepultura",
+    "description": "Viniste a cobrar los años robados a la muerte, y ni la hechicería pudo saldar la deuda.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 19,
+      "name": "Lich",
+      "avatar": "icons/monsters/19.png",
+      "category": "Liches",
+      "experience": 38,
+      "maxHealth": 95,
+      "defense": 10,
+      "armor": 10,
+      "speed": 120,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "Experience",
+        "power": 8,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100020,
+    "titleName": "Campana de los Insepultos",
+    "description": "Tu paso dobla como una campana fúnebre por quienes olvidaron permanecer en sus tumbas.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 20,
+      "name": "Zombi",
+      "avatar": "icons/monsters/20.png",
+      "category": "Zombies",
+      "experience": 43,
+      "maxHealth": 108,
+      "defense": 10,
+      "armor": 10,
+      "speed": 110,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "HealthRegeneration",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100021,
+    "titleName": "Nombre entre Garras",
+    "description": "Entre marcas de garras y relatos de viajeros, tu nombre pasó a significar el fin de la cacería.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 21,
+      "name": "Velkora",
+      "avatar": "icons/monsters/21.png",
+      "category": "Velkoras",
+      "experience": 45,
+      "maxHealth": 113,
+      "defense": 11,
+      "armor": 11,
+      "speed": 130,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "FinalDamage",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100022,
+    "titleName": "Margen del Grimorio",
+    "description": "En los márgenes de los libros prohibidos, los aprendices escriben ahora una advertencia sobre ti.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 22,
+      "name": "Lich Acólito",
+      "avatar": "icons/monsters/22.png",
+      "category": "Liches",
+      "experience": 60,
+      "maxHealth": 150,
+      "defense": 12,
+      "armor": 12,
+      "speed": 130,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "ManaPotion",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100023,
+    "titleName": "Hambre Sepultada",
+    "description": "Diste al hambre de los muertos una última comida: la tierra que volvió a cubrirlos.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 23,
+      "name": "Zombi Devorador",
+      "avatar": "icons/monsters/23.png",
+      "category": "Zombies",
+      "experience": 60,
+      "maxHealth": 150,
+      "defense": 12,
+      "armor": 12,
+      "speed": 115,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "LifeLeech",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100024,
+    "titleName": "Pulso Inmutable",
+    "description": "Mientras la bestia rugía, tu pulso se mantuvo firme para escribir el desenlace.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 24,
+      "name": "Velkora Enojada",
+      "avatar": "icons/monsters/24.png",
+      "category": "Velkoras",
+      "experience": 75,
+      "maxHealth": 188,
+      "defense": 13,
+      "armor": 13,
+      "speed": 140,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "FinalReduction",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100025,
+    "titleName": "Edicto de la Última Noche",
+    "description": "El imperio de huesos cayó cuando tu acero firmó el único decreto que temía su soberano.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 25,
+      "name": "Lich Emperador",
+      "avatar": "icons/monsters/25.png",
+      "category": "Liches",
+      "experience": 75,
+      "maxHealth": 188,
+      "defense": 13,
+      "armor": 13,
+      "speed": 140,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "ConditionDamage",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100026,
+    "titleName": "Baja sin Retorno",
+    "description": "La lista de aquel regimiento ya no necesita espacio para los soldados que enfrentaste.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 26,
+      "name": "Zombi Soldado",
+      "avatar": "icons/monsters/26.png",
+      "category": "Zombies",
+      "experience": 80,
+      "maxHealth": 200,
+      "defense": 14,
+      "armor": 14,
+      "speed": 120,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "PhysicalReduction",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100027,
+    "titleName": "Antídoto de Acero",
+    "description": "Donde los viajeros solo veían veneno, encontraste la medida justa de valor y espada.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 27,
+      "name": "Velkora Venenosa",
+      "avatar": "icons/monsters/27.png",
+      "category": "Velkoras",
+      "experience": 83,
+      "maxHealth": 208,
+      "defense": 15,
+      "armor": 15,
+      "speed": 150,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "ConditionReduction",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100028,
+    "titleName": "Vigilia de la Vela",
+    "description": "Mantuviste viva la llama hasta que callaron los susurros del otro lado.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 28,
+      "name": "Fantasma",
+      "avatar": "icons/monsters/28.png",
+      "category": "Ghosts",
+      "experience": 85,
+      "maxHealth": 213,
+      "defense": 16,
+      "armor": 16,
+      "speed": 130,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "ManaRegeneration",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100029,
+    "titleName": "Piel de Desafío",
+    "description": "Las risas de la manada perdieron su gracia cuando seguiste en pie tras la última carga.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 29,
+      "name": "Gnoll",
+      "avatar": "icons/monsters/29.png",
+      "category": "Gnolls",
+      "experience": 88,
+      "maxHealth": 220,
+      "defense": 18,
+      "armor": 18,
+      "speed": 140,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "DodgeChance",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100030,
+    "titleName": "Banquete del Alba",
+    "description": "Los salones nocturnos cerraron sus puertas cuando trajiste la promesa de la mañana.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 30,
+      "name": "Vampiro",
+      "avatar": "icons/monsters/30.png",
+      "category": "Vampires",
+      "experience": 100,
+      "maxHealth": 250,
+      "defense": 20,
+      "armor": 20,
+      "speed": 145,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "LifeLeech",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100031,
+    "titleName": "Paso más allá del Velo",
+    "description": "Seguiste al espectro hasta donde la luz se rendía y regresaste llevando silencio.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 31,
+      "name": "Fantasma Sombrío",
+      "avatar": "icons/monsters/31.png",
+      "category": "Ghosts",
+      "experience": 110,
+      "maxHealth": 275,
+      "defense": 21,
+      "armor": 21,
+      "speed": 150,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "ProvokeReduction",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100032,
+    "titleName": "Mandíbula del Destino",
+    "description": "La manada mostró los dientes; demostraste que el destino también sabe morder.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 32,
+      "name": "Gnoll Violento",
+      "avatar": "icons/monsters/32.png",
+      "category": "Gnolls",
+      "experience": 135,
+      "maxHealth": 338,
+      "defense": 23,
+      "armor": 23,
+      "speed": 160,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "CriticalDamage",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100033,
+    "titleName": "Invitación Revocada",
+    "description": "El señor de la noche preparó un banquete, pero fue su propio linaje el que llegó a su fin.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 33,
+      "name": "Señor Vampiro",
+      "avatar": "icons/monsters/33.png",
+      "category": "Vampires",
+      "experience": 153,
+      "maxHealth": 383,
+      "defense": 25,
+      "armor": 25,
+      "speed": 165,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "CriticalReduction",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100034,
+    "titleName": "Réquiem sin Reina",
+    "description": "Tu espada dio al cortejo espectral una despedida que ninguna corona pudo impedir.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 34,
+      "name": "Reina Fantasma",
+      "avatar": "icons/monsters/34.png",
+      "category": "Ghosts",
+      "experience": 210,
+      "maxHealth": 525,
+      "defense": 26,
+      "armor": 26,
+      "speed": 170,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "MagicReduction",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100035,
+    "titleName": "Marfil entre Cenizas",
+    "description": "Incluso la piel pálida que veneraba la manada terminó convertida en una historia sobre ti.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 35,
+      "name": "Gnoll Albino",
+      "avatar": "icons/monsters/35.png",
+      "category": "Gnolls",
+      "experience": 275,
+      "maxHealth": 688,
+      "defense": 28,
+      "armor": 28,
+      "speed": 180,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "LootChance",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100036,
+    "titleName": "Heredero del Amanecer",
+    "description": "No heredaste el trono de la noche, sino el derecho a verlo vacío al salir el sol.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 36,
+      "name": "Rey Vampiro",
+      "avatar": "icons/monsters/36.png",
+      "category": "Vampires",
+      "experience": 350,
+      "maxHealth": 875,
+      "defense": 30,
+      "armor": 30,
+      "speed": 185,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "Experience",
+        "power": 8,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100037,
+    "titleName": "Juramento del Pantano",
+    "description": "Entre juncos y escamas, ganaste un paso que nadie más osaba reclamar.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 37,
+      "name": "Hombre Lagarto",
+      "avatar": "icons/monsters/37.png",
+      "category": "Lizardmen",
+      "experience": 450,
+      "maxHealth": 1125,
+      "defense": 32,
+      "armor": 32,
+      "speed": 170,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "StaminaRegeneration",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100038,
+    "titleName": "La Lanza Rota",
+    "description": "La formación de escamas cedió, y sus lanzas marcaron el camino que abriste.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 38,
+      "name": "Soldado Hombre Lagarto",
+      "avatar": "icons/monsters/38.png",
+      "category": "Lizardmen",
+      "experience": 600,
+      "maxHealth": 1500,
+      "defense": 37,
+      "armor": 37,
+      "speed": 190,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "BlockChance",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100039,
+    "titleName": "Mariscal de las Aguas Muertas",
+    "description": "Tras tu victoria, los tambores del pantano comenzaron a anunciar la caída de un general.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 39,
+      "name": "General Hombre Lagarto",
+      "avatar": "icons/monsters/39.png",
+      "category": "Lizardmen",
+      "experience": 1050,
+      "maxHealth": 2625,
+      "defense": 42,
+      "armor": 42,
+      "speed": 210,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "ProvokeIncrease",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100040,
+    "titleName": "Piedra bajo Juramento",
+    "description": "La montaña aprendió a moverse; la convenciste de quedarse inmóvil otra vez.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 40,
+      "name": "Gólem",
+      "avatar": "icons/monsters/40.png",
+      "category": "Golems",
+      "experience": 1250,
+      "maxHealth": 3125,
+      "defense": 44,
+      "armor": 44,
+      "speed": 170,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "PhysicalReduction",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100041,
+    "titleName": "La Séptima Faceta",
+    "description": "Donde otros admiraban el brillo, encontraste la grieta que pondría fin a la batalla.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 41,
+      "name": "Gólem de Cristal",
+      "avatar": "icons/monsters/41.png",
+      "category": "Golems",
+      "experience": 1600,
+      "maxHealth": 4000,
+      "defense": 49,
+      "armor": 49,
+      "speed": 175,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "EnchantmentSuccess",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100042,
+    "titleName": "Filo de Vidrio Negro",
+    "description": "El vidrio nacido del fuego conservó en sus grietas el testimonio de tus golpes.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 42,
+      "name": "Gólem de Obsidiana",
+      "avatar": "icons/monsters/42.png",
+      "category": "Golems",
+      "experience": 2000,
+      "maxHealth": 5000,
+      "defense": 54,
+      "armor": 54,
+      "speed": 180,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "DefenseBreak",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100043,
+    "titleName": "La Mirada Devuelta",
+    "description": "Cuando el vacío devolvió la mirada, encontró a alguien que no apartaba los ojos.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 43,
+      "name": "Vidente del Vacío",
+      "avatar": "icons/monsters/43.png",
+      "category": "Voidseers",
+      "experience": 2325,
+      "maxHealth": 5813,
+      "defense": 56,
+      "armor": 56,
+      "speed": 230,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "MagicDamage",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100044,
+    "titleName": "Testigo del Antes",
+    "description": "Una visión más antigua que los reinos terminó ante una voluntad que aún recordaba el mañana.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 44,
+      "name": "Vidente del Vacío Antiguo",
+      "avatar": "icons/monsters/44.png",
+      "category": "Voidseers",
+      "experience": 2550,
+      "maxHealth": 6375,
+      "defense": 61,
+      "armor": 61,
+      "speed": 250,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "DebuffDurationReduction",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100045,
+    "titleName": "Párpado del Abismo",
+    "description": "Cerraste el ojo que acechaba entre las sombras, y la noche por fin pudo descansar.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 45,
+      "name": "Vidente del Vacío Sombrío",
+      "avatar": "icons/monsters/45.png",
+      "category": "Voidseers",
+      "experience": 2750,
+      "maxHealth": 6875,
+      "defense": 66,
+      "armor": 66,
+      "speed": 270,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "MagicReduction",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100046,
+    "titleName": "Anillo de la Primera Primavera",
+    "description": "El joven guardián del bosque conoció tu espada antes de aprender los nombres de todas las estaciones.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 46,
+      "name": "Ent Joven",
+      "avatar": "icons/monsters/46.png",
+      "category": "Ents",
+      "experience": 3000,
+      "maxHealth": 7500,
+      "defense": 68,
+      "armor": 68,
+      "speed": 190,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "HealthRegeneration",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100047,
+    "titleName": "Madera de Tenacidad",
+    "description": "Tronco y voluntad chocaron, pero solo tu determinación permaneció intacta.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 47,
+      "name": "Ent Adulto",
+      "avatar": "icons/monsters/47.png",
+      "category": "Ents",
+      "experience": 3250,
+      "maxHealth": 8125,
+      "defense": 73,
+      "armor": 73,
+      "speed": 195,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "FinalReduction",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100048,
+    "titleName": "Memoria de los Anillos",
+    "description": "Los siglos escritos en aquel tronco guardan ahora también la marca de tu paso.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 48,
+      "name": "Ent Anciano",
+      "avatar": "icons/monsters/48.png",
+      "category": "Ents",
+      "experience": 3490,
+      "maxHealth": 8725,
+      "defense": 78,
+      "armor": 78,
+      "speed": 200,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "SelfBuffDuration",
+        "power": 8,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100049,
+    "titleName": "Sello del Primer Círculo",
+    "description": "A la primera promesa del infierno respondiste con una espada que no aceptaba tratos.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 49,
+      "name": "Demonio Menor",
+      "avatar": "icons/monsters/49.png",
+      "category": "Demons",
+      "experience": 3655,
+      "maxHealth": 9138,
+      "defense": 80,
+      "armor": 80,
+      "speed": 240,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "Reflection",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100050,
+    "titleName": "Cláusula de Sangre",
+    "description": "Los pactos ofrecidos en el campo de batalla acabaron firmados solo con la sangre de sus autores.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 50,
+      "name": "Demonio",
+      "avatar": "icons/monsters/50.png",
+      "category": "Demons",
+      "experience": 3825,
+      "maxHealth": 9563,
+      "defense": 80,
+      "armor": 80,
+      "speed": 260,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "CriticalDamage",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100051,
+    "titleName": "Usurpador del Brasero",
+    "description": "Entraste en el dominio de las llamas y dejaste a su señor sin reino, súbditos ni última palabra.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 51,
+      "name": "Señor Demonio",
+      "avatar": "icons/monsters/51.png",
+      "category": "Demons",
+      "experience": 4050,
+      "maxHealth": 10125,
+      "defense": 90,
+      "armor": 90,
+      "speed": 280,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "MagicDamage",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100052,
+    "titleName": "Escama del Primer Vuelo",
+    "description": "Antes de que aquellas alas ensombrecieran castillos, ya habías escrito su destino en el suelo.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 52,
+      "name": "Cría de Dragón",
+      "avatar": "icons/monsters/52.png",
+      "category": "Dragons",
+      "experience": 245,
+      "maxHealth": 613,
+      "defense": 27,
+      "armor": 27,
+      "speed": 175,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "StaminaRegeneration",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100053,
+    "titleName": "Aliento de Invierno",
+    "description": "Seguiste adelante cuando la nieve intentó borrar tus huellas y el espíritu que las guiaba.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 53,
+      "name": "Espíritu de la Nieve",
+      "avatar": "icons/monsters/53.png",
+      "category": "Ghosts",
+      "experience": 315,
+      "maxHealth": 788,
+      "defense": 29,
+      "armor": 29,
+      "speed": 180,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "ManaRegeneration",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100054,
+    "titleName": "Presa del Deshielo",
+    "description": "La emboscada entre cristales terminó cuando el cazador descubrió que el hielo no ocultaba su miedo.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 54,
+      "name": "Cazador de Hielo",
+      "avatar": "icons/monsters/54.png",
+      "category": "Elementals",
+      "experience": 1150,
+      "maxHealth": 2875,
+      "defense": 43,
+      "armor": 43,
+      "speed": 210,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "CriticalChance",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100055,
+    "titleName": "Velo de Escarcha",
+    "description": "Tu nombre atravesó el velo helado que antes ocultaba la muerte sin testigos de los viajeros.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 55,
+      "name": "Viuda de Hielo",
+      "avatar": "icons/monsters/55.png",
+      "category": "Elementals",
+      "experience": 825,
+      "maxHealth": 2063,
+      "defense": 39,
+      "armor": 39,
+      "speed": 200,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "DodgeChance",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100056,
+    "titleName": "La Última Espora",
+    "description": "La plaga buscó nuevos caminos, pero encontró tu espada en el último claro.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 56,
+      "name": "Hongo Infeccioso",
+      "avatar": "icons/monsters/56.png",
+      "category": "Mushrooms",
+      "experience": 2165,
+      "maxHealth": 5413,
+      "defense": 55,
+      "armor": 55,
+      "speed": 200,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "ConditionDamage",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100057,
+    "titleName": "Nudo de los Cuatro Vientos",
+    "description": "Las corrientes que doblegaban torres no pudieron arrancarte del campo de batalla.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 57,
+      "name": "Dragón del Viento",
+      "avatar": "icons/monsters/57.png",
+      "category": "Dragons",
+      "experience": 2650,
+      "maxHealth": 6625,
+      "defense": 64,
+      "armor": 64,
+      "speed": 260,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "AbilityCooldown",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100058,
+    "titleName": "Sentencia del Bosque",
+    "description": "El bosque envió su puño más pesado; tu respuesta quedó grabada en la madera caída.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 58,
+      "name": "Treant",
+      "avatar": "icons/monsters/58.png",
+      "category": "Treant",
+      "experience": 3575,
+      "maxHealth": 8938,
+      "defense": 79,
+      "armor": 79,
+      "speed": 220,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "PhysicalDamage",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100059,
+    "titleName": "Cetro del Solsticio",
+    "description": "Quebraste la soberanía del frío donde hasta las coronas parecían talladas en hielo.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 59,
+      "name": "Dragón de Hielo",
+      "avatar": "icons/monsters/59.png",
+      "category": "Dragons",
+      "experience": 4250,
+      "maxHealth": 10625,
+      "defense": 95,
+      "armor": 95,
+      "speed": 280,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "MagicReduction",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100060,
+    "titleName": "Pacto bajo las Copas",
+    "description": "Ni raíces ni alas bastaron para cerrar el bosque a tu determinación.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 60,
+      "name": "Dragón del Bosque",
+      "avatar": "icons/monsters/60.png",
+      "category": "Dragons",
+      "experience": 4500,
+      "maxHealth": 11250,
+      "defense": 100,
+      "armor": 100,
+      "speed": 280,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "SummonDamage",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100061,
+    "titleName": "Horizonte sin Alas",
+    "description": "Los campesinos volvieron a mirar al cielo después de que retiraras aquella sombra.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 61,
+      "name": "Dragón del Campo",
+      "avatar": "icons/monsters/61.png",
+      "category": "Dragons",
+      "experience": 4823,
+      "maxHealth": 12058,
+      "defense": 105,
+      "armor": 105,
+      "speed": 280,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "LootChance",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100062,
+    "titleName": "Martillo de la Falla",
+    "description": "Encontraste el punto donde cede la armadura de la tierra e hiciste escuchar a la montaña.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 62,
+      "name": "Dragón de Tierra",
+      "avatar": "icons/monsters/62.png",
+      "category": "Dragons",
+      "experience": 5010,
+      "maxHealth": 12525,
+      "defense": 110,
+      "armor": 110,
+      "speed": 280,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "DefenseBreak",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100063,
+    "titleName": "Corona de Cenizas",
+    "description": "De las llamas que prometían consumir el reino trajiste solo cenizas para coronar tu victoria.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 63,
+      "name": "Dragón Escarlata",
+      "avatar": "icons/monsters/63.png",
+      "category": "Dragons",
+      "experience": 5500,
+      "maxHealth": 13750,
+      "defense": 115,
+      "armor": 115,
+      "speed": 280,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "FinalDamage",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100064,
+    "titleName": "Migaja de Misericordia",
+    "description": "El hambre volvió audaz al saqueador; tu vigilia le enseñó que no toda caravana es presa fácil.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 64,
+      "name": "Goblin Hambriento",
+      "avatar": "icons/monsters/64.png",
+      "category": "Braza Island",
+      "experience": 17,
+      "maxHealth": 30,
+      "defense": 0,
+      "armor": 0,
+      "speed": 60,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "CraftQuantity",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100065,
+    "titleName": "Banquete Negado",
+    "description": "La furia de un estómago vacío encontró una mesa donde solo se servía acero.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 65,
+      "name": "Orco Hambriento",
+      "avatar": "icons/monsters/65.png",
+      "category": "Braza Island",
+      "experience": 18,
+      "maxHealth": 45,
+      "defense": 0,
+      "armor": 0,
+      "speed": 70,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "StaminaPotion",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100066,
+    "titleName": "Mecha Acortada",
+    "description": "La última rabieta del diablillo terminó antes de que su eco alcanzara la caverna.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 66,
+      "name": "Diablillo Enojado",
+      "avatar": "icons/monsters/66.png",
+      "category": "Braza Island",
+      "experience": 20,
+      "maxHealth": 45,
+      "defense": 0,
+      "armor": 0,
+      "speed": 65,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "ItemGroupCooldown",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100067,
+    "titleName": "Lamento Interrumpido",
+    "description": "Pusiste fin al clamor que ni la muerte había logrado llevarse.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 67,
+      "name": "Fantasma Enojado",
+      "avatar": "icons/monsters/67.png",
+      "category": "Braza Island",
+      "experience": 19,
+      "maxHealth": 30,
+      "defense": 0,
+      "armor": 0,
+      "speed": 58,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "DebuffDuration",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100068,
+    "titleName": "Furia sin Eco",
+    "description": "La carga de las sombras se quebró contra ti sin dejar siquiera un grito para la noche.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 68,
+      "name": "Furia Umbral",
+      "avatar": "icons/monsters/68.png",
+      "category": "Umbrals",
+      "experience": 6500,
+      "maxHealth": 16250,
+      "defense": 120,
+      "armor": 120,
+      "speed": 285,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "PhysicalDamage",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100069,
+    "titleName": "Runa Borrada",
+    "description": "Borraste el último trazo del hechizo antes de que la sombra terminara de pronunciarlo.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 69,
+      "name": "Mago Umbral",
+      "avatar": "icons/monsters/69.png",
+      "category": "Umbrals",
+      "experience": 7000,
+      "maxHealth": 17500,
+      "defense": 118,
+      "armor": 118,
+      "speed": 280,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "ManaLeech",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100070,
+    "titleName": "Flecha sin Destino",
+    "description": "Las flechas buscaron tu corazón, pero solo encontraron la historia de un blanco que no cayó.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 70,
+      "name": "Arquero Umbral",
+      "avatar": "icons/monsters/70.png",
+      "category": "Umbrals",
+      "experience": 7500,
+      "maxHealth": 18750,
+      "defense": 122,
+      "armor": 122,
+      "speed": 285,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "DodgeChance",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100071,
+    "titleName": "Sombra Descalza",
+    "description": "Oíste el paso que no hacía ruido y respondiste antes de que llegara la hoja oculta.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 71,
+      "name": "Ninja Umbral",
+      "avatar": "icons/monsters/71.png",
+      "category": "Umbrals",
+      "experience": 9000,
+      "maxHealth": 22500,
+      "defense": 130,
+      "armor": 130,
+      "speed": 290,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "CriticalChance",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100072,
+    "titleName": "Saqueo del Vacío",
+    "description": "El saqueador regresó con las manos vacías: tu valor era el único tesoro que no podía arrebatar.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 72,
+      "name": "Saqueador Umbral",
+      "avatar": "icons/monsters/72.png",
+      "category": "Umbrals",
+      "experience": 10000,
+      "maxHealth": 25000,
+      "defense": 135,
+      "armor": 135,
+      "speed": 290,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "LootChance",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100073,
+    "titleName": "Voto contra la Penumbra",
+    "description": "Mantuviste tu palabra donde cada encantamiento prometía hacerla desaparecer.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 73,
+      "name": "Hechicero Umbral",
+      "avatar": "icons/monsters/73.png",
+      "category": "Umbrals",
+      "experience": 11000,
+      "maxHealth": 27500,
+      "defense": 128,
+      "armor": 128,
+      "speed": 285,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "SelfBuffDuration",
+        "power": 8,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100074,
+    "titleName": "Mira Deshecha",
+    "description": "La precisión que sentenciaba viajeros encontró en ti la única cuenta que no podía saldar.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 74,
+      "name": "Tirador de Élite Umbral",
+      "avatar": "icons/monsters/74.png",
+      "category": "Umbrals",
+      "experience": 13000,
+      "maxHealth": 32500,
+      "defense": 135,
+      "armor": 135,
+      "speed": 295,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "CriticalDamage",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100075,
+    "titleName": "Hierro de Medianoche",
+    "description": "Cuando chocaron dos espadas, la tuya fue la que la oscuridad no logró devorar.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 75,
+      "name": "Guerrero Umbral",
+      "avatar": "icons/monsters/75.png",
+      "category": "Umbrals",
+      "experience": 14000,
+      "maxHealth": 35000,
+      "defense": 145,
+      "armor": 145,
+      "speed": 300,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "CriticalReduction",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100076,
+    "titleName": "Indulto de Acero",
+    "description": "El verdugo alzó el hacha para anunciar tu fin; fue su propia sentencia la que cumpliste.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 76,
+      "name": "Verdugo Umbral",
+      "avatar": "icons/monsters/76.png",
+      "category": "Umbrals",
+      "experience": 15000,
+      "maxHealth": 37500,
+      "defense": 150,
+      "armor": 150,
+      "speed": 295,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "DefenseBreak",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100077,
+    "titleName": "Página sin Mañana",
+    "description": "El gran grimorio de las sombras terminó en una página que ya no contenía tu nombre.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 77,
+      "name": "Archimago Umbral",
+      "avatar": "icons/monsters/77.png",
+      "category": "Umbrals",
+      "experience": 17000,
+      "maxHealth": 42500,
+      "defense": 140,
+      "armor": 140,
+      "speed": 290,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "AbilityCooldown",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 100078,
+    "titleName": "Trono sin Horizonte",
+    "description": "El soberano prometía un dominio sin fin, hasta que te convertiste en la frontera de su imperio.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": {
+      "id": 78,
+      "name": "Señor Supremo Umbral",
+      "avatar": "icons/monsters/78.png",
+      "category": "Umbrals",
+      "experience": 19000,
+      "maxHealth": 47500,
+      "defense": 160,
+      "armor": 160,
+      "speed": 305,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "SummonReduction",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 105001,
+    "titleName": "Nombre en el Obelisco",
+    "description": "Azkareth dejó de ser solo una amenaza cuando las crónicas comenzaron a nombrarte junto a su caída.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 50,
+    "monster": {
+      "id": 5001,
+      "name": "Azkareth",
+      "avatar": "icons/monsters/5001.png",
+      "category": "MINI-BOSS",
+      "experience": 150,
+      "maxHealth": 80,
+      "defense": 10,
+      "armor": 6,
+      "speed": 90,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "CriticalReduction",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 105002,
+    "titleName": "Peso de la Promesa",
+    "description": "Ni el peso de un guardián de piedra doblegó la promesa que te llevó a la batalla.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 50,
+    "monster": {
+      "id": 5002,
+      "name": "Guardián de la Tierra",
+      "avatar": "icons/monsters/5002.png",
+      "category": "MINI-BOSS",
+      "experience": 12000,
+      "maxHealth": 30000,
+      "defense": 115,
+      "armor": 115,
+      "speed": 200,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "BlockChance",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 105003,
+    "titleName": "Vicario de las Brasas",
+    "description": "Atravesaste la guardia del fuego y dejaste que las brasas celebraran una victoria que no era suya.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 50,
+    "monster": {
+      "id": 5003,
+      "name": "Guardián del Fuego",
+      "avatar": "icons/monsters/5003.png",
+      "category": "MINI-BOSS",
+      "experience": 12000,
+      "maxHealth": 30000,
+      "defense": 115,
+      "armor": 115,
+      "speed": 200,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "MagicDamage",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 105004,
+    "titleName": "Centinela del Deshielo",
+    "description": "Al caer el guardián, el silencio del hielo pasó a custodiar la memoria de tu resistencia.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 50,
+    "monster": {
+      "id": 5004,
+      "name": "Guardián del Hielo",
+      "avatar": "icons/monsters/5004.png",
+      "category": "MINI-BOSS",
+      "experience": 12000,
+      "maxHealth": 30000,
+      "defense": 115,
+      "armor": 115,
+      "speed": 200,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "DebuffDurationReduction",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 105005,
+    "titleName": "Espina de la Balanza",
+    "description": "La naturaleza sopesó su fuerza contra la tuya, y la balanza aún conserva la marca del encuentro.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 50,
+    "monster": {
+      "id": 5005,
+      "name": "Guardián de la Naturaleza",
+      "avatar": "icons/monsters/5005.png",
+      "category": "MINI-BOSS",
+      "experience": 12000,
+      "maxHealth": 30000,
+      "defense": 115,
+      "armor": 115,
+      "speed": 200,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "Reflection",
+        "power": 12,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 105006,
+    "titleName": "Fin de la Crueldad",
+    "description": "Las historias de Thorg ya no terminan con el miedo de sus víctimas, sino con el día de tu llegada.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 50,
+    "monster": {
+      "id": 5006,
+      "name": "Thorg, el Cruel",
+      "avatar": "icons/monsters/5006.png",
+      "category": "Braza Island",
+      "experience": 350,
+      "maxHealth": 100,
+      "defense": 5,
+      "armor": 2,
+      "speed": 100,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "FinalDamage",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 105007,
+    "titleName": "Diezmo de la Codicia",
+    "description": "Snark contaba monedas para olvidar a sus enemigos; te convertiste en la deuda que nunca podría pagar.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 50,
+    "monster": {
+      "id": 5007,
+      "name": "Snark, el Codicioso",
+      "avatar": "icons/monsters/5007.png",
+      "category": "Braza Island",
+      "experience": 280,
+      "maxHealth": 200,
+      "defense": 4,
+      "armor": 1,
+      "speed": 100,
+      "isBoss": false
+    },
+    "bonuses": [
+      {
+        "effect": "UpgradeCost",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 110001,
+    "titleName": "Hilo de Rebelión",
+    "description": "Rechazaste el papel que Pupeto escribió para ti y cerraste el espectáculo con tu propia espada.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 5,
+    "monster": {
+      "id": 10001,
+      "name": "Pupeto",
+      "avatar": "icons/monsters/10001.png",
+      "category": "BOSS",
+      "experience": 70000,
+      "maxHealth": 1125000,
+      "defense": 170,
+      "armor": 170,
+      "speed": 270,
+      "isBoss": true
+    },
+    "bonuses": [
+      {
+        "effect": "SummonReduction",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 110002,
+    "titleName": "El Verso que Quedó",
+    "description": "Cuando el nombre de Daragras amenazaba con acabar todas las canciones, escribiste el verso de la victoria.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 5,
+    "monster": {
+      "id": 10002,
+      "name": "Daragras",
+      "avatar": "icons/monsters/10002.png",
+      "category": "BOSS",
+      "experience": 30000,
+      "maxHealth": 425000,
+      "defense": 120,
+      "armor": 120,
+      "speed": 197,
+      "isBoss": true
+    },
+    "bonuses": [
+      {
+        "effect": "StaminaLeech",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 110003,
+    "titleName": "Presagio Quebrado",
+    "description": "El presagio que acompañaba a Scorvex encontró en ti un destino que no aceptaba ser escrito.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 5,
+    "monster": {
+      "id": 10003,
+      "name": "Scorvex",
+      "avatar": "icons/monsters/10003.png",
+      "category": "BOSS",
+      "experience": 50000,
+      "maxHealth": 1125000,
+      "defense": 170,
+      "armor": 170,
+      "speed": 270,
+      "isBoss": true
+    },
+    "bonuses": [
+      {
+        "effect": "EnchantmentRemovalCost",
+        "power": 7,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 110004,
+    "titleName": "Aurora sin Rey",
+    "description": "El nombre de Umbralor pesaba sobre la noche; tras tu victoria, hasta las sombras esperaron el alba.",
+    "acquisitionType": "monsterBestiary",
+    "requirementsCount": 1,
+    "requiredStars": 5,
+    "requiredKills": 5,
+    "monster": {
+      "id": 10004,
+      "name": "Umbralor",
+      "avatar": "icons/monsters/10004.png",
+      "category": "BOSS",
+      "experience": 100000,
+      "maxHealth": 4000000,
+      "defense": 290,
+      "armor": 290,
+      "speed": 295,
+      "isBoss": true
+    },
+    "bonuses": [
+      {
+        "effect": "SummonDamage",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  },
+  {
+    "id": 200000,
+    "titleName": "La Última Leyenda",
+    "description": "Cuando cayó la última bestia, los cronistas cerraron sus libros. Ya no quedaban monstruos que describir, solo tu nombre para atravesar las eras.",
+    "acquisitionType": "completeBestiary",
+    "requirementsCount": 89,
+    "requiredStars": 5,
+    "requiredKills": 8801,
+    "monster": null,
+    "bonuses": [
+      {
+        "effect": "Experience",
+        "power": 10,
+        "scope": "General"
+      },
+      {
+        "effect": "LootChance",
+        "power": 10,
+        "scope": "General"
+      },
+      {
+        "effect": "FinalDamage",
+        "power": 10,
+        "scope": "General"
+      },
+      {
+        "effect": "FinalReduction",
+        "power": 10,
+        "scope": "General"
+      }
+    ]
+  }
+]

@@ -89,5 +89,6 @@ Vercel no mantiene un proceso encendido, así que las lecturas de cada 5 minutos
 | `/api/guilds/activity?window=24h\|7d\|30d&tz=...` | `GET` / `POST` | Radar de entradas, salidas, cambios de bando y crecimiento de gremios |
 | `/api/online?tz=...` | `GET` | Jugadores en línea, horas jugadas hoy (se reinicia a las 00:00 locales), sesión actual y conectados por hora/gremio |
 | `/api/cron` | `GET` | Lectura programada para hosts sin proceso permanente (Vercel); protegida con `CRON_SECRET` |
+| `/api/titles` | `GET` | Catálogo de títulos de monstruos y sus bonificaciones del bestiario |
 | `/api/cron/status` | `GET` | Últimas llamadas del cron (sin datos secretos): si llega y si su clave es correcta |
 | `/api/health` | `GET` | Healthcheck de servidor y conexión a PostgreSQL |

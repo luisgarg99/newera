@@ -5,6 +5,7 @@ import { ExperienceMap } from "@/components/ExperienceMap";
 import { GuildSection } from "@/components/GuildSection";
 import { OnlineSection } from "@/components/OnlineSection";
 import { PlayerDialog } from "@/components/PlayerDialog";
+import { TitlesSection } from "@/components/TitlesSection";
 import {
   className as classLabel,
   formatClock,
@@ -22,7 +23,7 @@ import type { CronStatus } from "@/lib/cron-log";
 import type { Leaderboard, PlayerRow } from "@/lib/stats";
 
 type Board = Leaderboard & { sync: { running: boolean; page: number; totalPages: number } };
-type ActiveView = "general" | "guilds" | "online" | "map";
+type ActiveView = "general" | "guilds" | "online" | "map" | "titles";
 type PeriodKey = "day" | "week" | "month";
 type SortKey = "rank" | "perHour" | PeriodKey;
 type Sort = { key: SortKey; dir: "asc" | "desc" };
@@ -146,6 +147,8 @@ export function Dashboard() {
         setActiveView("online");
       } else if (params.get("vista") === "mapa") {
         setActiveView("map");
+      } else if (params.get("vista") === "titulos") {
+        setActiveView("titles");
       }
     }, 0);
     return () => clearTimeout(initUrl);
@@ -164,6 +167,7 @@ export function Dashboard() {
       url.searchParams.delete("modo");
       if (next === "online") url.searchParams.set("vista", "en-linea");
       else if (next === "map") url.searchParams.set("vista", "mapa");
+      else if (next === "titles") url.searchParams.set("vista", "titulos");
       else url.searchParams.delete("vista");
     }
     window.history.replaceState(null, "", `${url.pathname}${url.search}`);
@@ -408,7 +412,7 @@ export function Dashboard() {
         <div
           role="tablist"
           aria-label="Vistas del monitor"
-          className="mt-7 flex gap-4 border-b border-line sm:gap-7"
+          className="mt-7 flex justify-between gap-2 border-b border-line sm:justify-start sm:gap-7"
         >
           {(
             [
@@ -416,6 +420,7 @@ export function Dashboard() {
               ["guilds", "tab-guilds", "panel-guilds", "Gremios", "Ranking por gremio"],
               ["online", "tab-online", "panel-online", "En línea", "Jugadores en línea"],
               ["map", "tab-map", "panel-map", "Mapa", "Mapa del top 200"],
+              ["titles", "tab-titles", "panel-titles", "Títulos", "Títulos y bonos"],
             ] as const
           ).map(([key, id, panel, shortLabel, longLabel]) => {
             const active = activeView === key;
@@ -428,7 +433,7 @@ export function Dashboard() {
                 aria-selected={active}
                 aria-controls={panel}
                 onClick={() => switchView(key)}
-                className={`-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-1 pb-2.5 font-display text-sm font-semibold whitespace-nowrap transition-colors sm:text-base ${
+                className={`-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-2 px-0.5 pb-2.5 font-display text-[13px] font-semibold whitespace-nowrap transition-colors sm:gap-2 sm:px-1 sm:text-base ${
                   active ? "border-gold text-gold" : "border-transparent text-dim hover:text-fg"
                 }`}
               >
@@ -478,6 +483,10 @@ export function Dashboard() {
               loading={!board}
               onSelectPlayer={openPlayerFromGuild}
             />
+          </div>
+        ) : activeView === "titles" ? (
+          <div id="panel-titles" role="tabpanel" aria-labelledby="tab-titles">
+            <TitlesSection />
           </div>
         ) : (
           <div id="panel-general" role="tabpanel" aria-labelledby="tab-general">
