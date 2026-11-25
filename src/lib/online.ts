@@ -5,6 +5,7 @@ import {
   SESSION_GAP_MINUTES,
   STALE_SCAN_MINUTES,
 } from "@/lib/presence";
+import { getAllPlayersScheduleMap, type PlayScheduleBrief } from "@/lib/stats";
 
 export type OnlinePlayer = {
   id: number;
@@ -21,6 +22,7 @@ export type OnlinePlayer = {
   sessionStart: string | null;
   sessionSeconds: number | null;
   lastSeenAt: string | null;
+  schedule?: PlayScheduleBrief | null;
 };
 
 export type OnlineHour = {
@@ -72,7 +74,7 @@ const toNum = (value: unknown): number | null => (value == null ? null : Number(
 export async function getOnlineReport(timeZone: string): Promise<OnlineReport> {
   const tz = sql`${timeZone}::text`;
 
-  const [metaRes, playerRes, hourRes] = await Promise.all([
+  const [metaRes, playerRes, hourRes, scheduleMap] = await Promise.all([
     db.execute(sql`
       SELECT
         (date_trunc('day', now() AT TIME ZONE ${tz}) AT TIME ZONE ${tz}) AS day_start,
@@ -133,6 +135,7 @@ export async function getOnlineReport(timeZone: string): Promise<OnlineReport> {
       FROM hours h
       ORDER BY h.start_ts
     `),
+    getAllPlayersScheduleMap(timeZone),
   ]);
 
   const nowMs = Date.now();
@@ -144,6 +147,7 @@ export async function getOnlineReport(timeZone: string): Promise<OnlineReport> {
 
   const players: OnlinePlayer[] = playerRes.rows
     .map((r) => {
+      const id = Number(r.player_id);
       const online = !stale && Boolean(r.is_online);
       const lastSeenAt = toIso(r.last_seen_at);
       const sessionStart = online ? toIso(r.session_start) : null;
@@ -153,7 +157,7 @@ export async function getOnlineReport(timeZone: string): Promise<OnlineReport> {
           : 0
         : null;
       return {
-        id: Number(r.player_id),
+        id,
         name: String(r.name),
         classId: Number(r.class_id),
         level: Number(r.level),
@@ -165,6 +169,7 @@ export async function getOnlineReport(timeZone: string): Promise<OnlineReport> {
         sessionStart,
         sessionSeconds,
         lastSeenAt,
+        schedule: scheduleMap.get(id) ?? null,
       };
     })
     .filter((p) => p.secondsToday > 0 || p.online)

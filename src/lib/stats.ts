@@ -1,6 +1,39 @@
 import { desc, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { syncRuns } from "@/db/schema";
+import { ONLINE_LAG_SECONDS, STALE_SCAN_MINUTES } from "@/lib/presence";
+
+export type PlayScheduleBrief = {
+  /** Habitual play window in the visitor's local time zone, e.g. "13:00–17:00" */
+  range: string;
+  /** Time of day in Spanish: "Madrugada" | "Mañana" | "Tarde" | "Noche" */
+  period: "Madrugada" | "Mañana" | "Tarde" | "Noche";
+  /** Peak hour of the day (0..23) in the visitor's local time zone */
+  peakHour: number;
+};
+
+export type PlayerScheduleDetail = {
+  summary: PlayScheduleBrief | null;
+  online: boolean;
+  secondsToday: number;
+  sessionStart: string | null;
+  sessionSeconds: number | null;
+  /** Activity minutes for each hour of the day 0..23 in the visitor's local time zone */
+  hoursOfDay: Array<{ hour: number; minutes: number }>;
+  /** Share of activity (0..100%) in each time-of-day shift */
+  shifts: {
+    madrugada: number; // 00:00–06:00
+    manana: number; // 06:00–12:00
+    tarde: number; // 12:00–19:00
+    noche: number; // 19:00–24:00
+  };
+  recentSessions: Array<{
+    start: string;
+    end: string;
+    durationSeconds: number;
+    ongoing: boolean;
+  }>;
+};
 
 export type PlayerRow = {
   id: number;
@@ -20,6 +53,8 @@ export type PlayerRow = {
   month: number;
   /** When this player's own history begins (may be later than the period start). */
   trackedSince: string | null;
+  /** Habitual play schedule in the visitor's time zone. */
+  schedule?: PlayScheduleBrief | null;
 };
 
 export type Leaderboard = {
@@ -88,6 +123,123 @@ export async function resolveTimeZone(input: string | null | undefined): Promise
 }
 
 /**
+ * Derives a player's main habitual play window (e.g. "13:00–17:00" · "Tarde")
+ * from their 24-hour activity array (index 0..23 in the visitor's local time zone).
+ */
+export function summarizeScheduleFromHours(hours: number[]): PlayScheduleBrief | null {
+  const maxVal = Math.max(...hours);
+  if (maxVal <= 0) return null;
+
+  let bestStart = 0;
+  let bestSum = -1;
+  for (let h = 0; h < 24; h++) {
+    const sum =
+      hours[h] + hours[(h + 1) % 24] + hours[(h + 2) % 24] + hours[(h + 3) % 24];
+    if (sum > bestSum) {
+      bestSum = sum;
+      bestStart = h;
+    }
+  }
+
+  let windowPeakHour = bestStart;
+  let windowPeakVal = -1;
+  for (let i = 0; i < 4; i++) {
+    const h = (bestStart + i) % 24;
+    if (hours[h] > windowPeakVal) {
+      windowPeakVal = hours[h];
+      windowPeakHour = h;
+    }
+  }
+
+  const threshold = windowPeakVal * 0.2;
+  let s = 0;
+  let e = 3;
+  while (s < e && hours[(bestStart + s) % 24] < threshold) s++;
+  while (e > s && hours[(bestStart + e) % 24] < threshold) e--;
+
+  const startH = (bestStart + s) % 24;
+  const endH = (bestStart + e + 1) % 24;
+  const pad = (n: number) => `${String(n).padStart(2, "0")}:00`;
+  const period: PlayScheduleBrief["period"] =
+    windowPeakHour < 6
+      ? "Madrugada"
+      : windowPeakHour < 12
+        ? "Mañana"
+        : windowPeakHour < 19
+          ? "Tarde"
+          : "Noche";
+
+  return {
+    range: `${pad(startH)}–${pad(endH)}`,
+    period,
+    peakHour: windowPeakHour,
+  };
+}
+
+/**
+ * Computes the habitual play schedule for all players in one query (~20 ms)
+ * combining continuous presence intervals, historical EXP snapshots, and last_seen_at.
+ */
+export async function getAllPlayersScheduleMap(
+  timeZone: string,
+): Promise<Map<number, PlayScheduleBrief>> {
+  const tz = sql`${timeZone}::text`;
+  const res = await db.execute(sql`
+    WITH first_snap AS (
+      SELECT player_id, min(captured_at) AS first_at FROM snapshots GROUP BY player_id
+    ),
+    activity_events AS (
+      SELECT
+        pp.player_id,
+        extract(hour FROM pp.seen_at AT TIME ZONE ${tz})::int AS hr,
+        GREATEST(180.0, LEAST(900.0, extract(epoch FROM pp.seen_at - pp.prev_seen_at))) AS weight_s
+      FROM player_presence pp
+      WHERE pp.prev_seen_at IS NOT NULL
+      UNION ALL
+      SELECT
+        s.player_id,
+        extract(hour FROM s.captured_at AT TIME ZONE ${tz})::int AS hr,
+        300.0 AS weight_s
+      FROM snapshots s
+      JOIN first_snap fs ON fs.player_id = s.player_id
+      WHERE s.captured_at > fs.first_at
+      UNION ALL
+      SELECT
+        p.player_id,
+        extract(hour FROM p.last_seen_at AT TIME ZONE ${tz})::int AS hr,
+        60.0 AS weight_s
+      FROM players p
+      WHERE p.last_seen_at IS NOT NULL
+    )
+    SELECT player_id, hr, round(sum(weight_s))::int AS secs
+    FROM activity_events
+    WHERE hr BETWEEN 0 AND 23
+    GROUP BY player_id, hr
+  `);
+
+  const hoursByPlayer = new Map<number, number[]>();
+  for (const r of res.rows) {
+    const id = Number(r.player_id);
+    const hr = Number(r.hr);
+    const secs = Number(r.secs ?? 0);
+    if (hr < 0 || hr > 23 || secs <= 0) continue;
+    let arr = hoursByPlayer.get(id);
+    if (!arr) {
+      arr = Array<number>(24).fill(0);
+      hoursByPlayer.set(id, arr);
+    }
+    arr[hr] += secs;
+  }
+
+  const out = new Map<number, PlayScheduleBrief>();
+  for (const [id, arr] of hoursByPlayer) {
+    const brief = summarizeScheduleFromHours(arr);
+    if (brief) out.set(id, brief);
+  }
+  return out;
+}
+
+/**
  * EXP/h is measured between the two most recent successful readings, which
  * are one scan interval (5 minutes) apart, and scaled to one hour. `previous`
  * is also the reference for "subiendo ahora".
@@ -116,7 +268,7 @@ export async function getLeaderboard(timeZone: string): Promise<Leaderboard> {
   const windowMs =
     readings.latest && readings.base ? Date.parse(readings.latest) - Date.parse(readings.base) : 0;
 
-  const [meta, rows, [lastRun], [lastSuccess]] = await Promise.all([
+  const [meta, rows, scheduleMap, [lastRun], [lastSuccess]] = await Promise.all([
     db.execute(sql`
       SELECT
         (date_trunc('day',   now() AT TIME ZONE ${tz}) AT TIME ZONE ${tz}) AS day_start,
@@ -178,6 +330,7 @@ export async function getLeaderboard(timeZone: string): Promise<Leaderboard> {
       WHERE p.rank IS NOT NULL
       ORDER BY p.rank ASC, p.player_id ASC
     `),
+    getAllPlayersScheduleMap(timeZone),
     db.select().from(syncRuns).orderBy(desc(syncRuns.startedAt)).limit(1),
     db
       .select({ finishedAt: syncRuns.finishedAt })
@@ -210,22 +363,26 @@ export async function getLeaderboard(timeZone: string): Promise<Leaderboard> {
       week: { start: toIso(m.week_start) ?? now },
       month: { start: toIso(m.month_start) ?? now },
     },
-    players: rows.rows.map((r) => ({
-      id: Number(r.player_id),
-      rank: Number(r.rank),
-      name: String(r.name),
-      classId: Number(r.class_id),
-      level: Number(r.level),
-      exp: Number(r.experience),
-      lastSeenAt: toIso(r.last_seen_at),
-      // Gain over the window scaled to exactly one hour.
-      perHour: hasWindow ? Math.round((Number(r.rate_gain) * 3_600_000) / windowMs) : 0,
-      active: readings.previous != null && Number(r.recent_gain) > 0,
-      day: Number(r.day_gain),
-      week: Number(r.week_gain),
-      month: Number(r.month_gain),
-      trackedSince: toIso(r.first_at),
-    })),
+    players: rows.rows.map((r) => {
+      const id = Number(r.player_id);
+      return {
+        id,
+        rank: Number(r.rank),
+        name: String(r.name),
+        classId: Number(r.class_id),
+        level: Number(r.level),
+        exp: Number(r.experience),
+        lastSeenAt: toIso(r.last_seen_at),
+        // Gain over the window scaled to exactly one hour.
+        perHour: hasWindow ? Math.round((Number(r.rate_gain) * 3_600_000) / windowMs) : 0,
+        active: readings.previous != null && Number(r.recent_gain) > 0,
+        day: Number(r.day_gain),
+        week: Number(r.week_gain),
+        month: Number(r.month_gain),
+        trackedSince: toIso(r.first_at),
+        schedule: scheduleMap.get(id) ?? null,
+      };
+    }),
   };
 }
 
@@ -305,4 +462,165 @@ export async function getPlayerBuckets(
       partial: startExp == null && base != null,
     };
   });
+}
+
+/**
+ * Full 24-hour play schedule, shift distribution, online status, and recent
+ * sessions for a single player in the visitor's local time zone.
+ */
+export async function getPlayerScheduleDetail(
+  playerId: number,
+  timeZone: string,
+): Promise<PlayerScheduleDetail> {
+  const tz = sql`${timeZone}::text`;
+
+  const [hourRes, statusRes, sessionsRes] = await Promise.all([
+    db.execute(sql`
+      WITH first_snap AS (
+        SELECT min(captured_at) AS first_at FROM snapshots WHERE player_id = ${playerId}
+      ),
+      events AS (
+        SELECT
+          extract(hour FROM pp.seen_at AT TIME ZONE ${tz})::int AS hr,
+          GREATEST(180.0, LEAST(900.0, extract(epoch FROM pp.seen_at - pp.prev_seen_at))) AS weight_s
+        FROM player_presence pp
+        WHERE pp.player_id = ${playerId} AND pp.prev_seen_at IS NOT NULL
+        UNION ALL
+        SELECT
+          extract(hour FROM s.captured_at AT TIME ZONE ${tz})::int AS hr,
+          300.0 AS weight_s
+        FROM snapshots s, first_snap fs
+        WHERE s.player_id = ${playerId}
+          AND s.captured_at > fs.first_at
+          AND NOT EXISTS (
+            SELECT 1 FROM player_presence pp
+            WHERE pp.player_id = ${playerId}
+              AND pp.seen_at BETWEEN s.captured_at - interval '10 minutes'
+                                 AND s.captured_at + interval '10 minutes'
+          )
+        UNION ALL
+        SELECT
+          extract(hour FROM p.last_seen_at AT TIME ZONE ${tz})::int AS hr,
+          60.0 AS weight_s
+        FROM players p
+        WHERE p.player_id = ${playerId} AND p.last_seen_at IS NOT NULL
+      )
+      SELECT hr, round(sum(weight_s))::int AS secs
+      FROM events
+      WHERE hr BETWEEN 0 AND 23
+      GROUP BY hr
+      ORDER BY hr
+    `),
+    db.execute(sql`
+      WITH b AS (
+        SELECT (date_trunc('day', now() AT TIME ZONE ${tz}) AT TIME ZONE ${tz}) AS day_start
+      ),
+      ls AS (
+        SELECT max(started_at) AS started,
+               (SELECT finished_at FROM sync_runs WHERE status = 'success' ORDER BY started_at DESC LIMIT 1) AS last_finished
+        FROM sync_runs WHERE status = 'success'
+      ),
+      today AS (
+        SELECT COALESCE(
+          sum(extract(epoch FROM pp.seen_at - GREATEST(pp.prev_seen_at, b.day_start)))::float8,
+          0
+        ) AS seconds_today
+        FROM player_presence pp
+        CROSS JOIN b
+        WHERE pp.player_id = ${playerId}
+          AND pp.seen_at > b.day_start
+          AND pp.prev_seen_at IS NOT NULL
+      )
+      SELECT
+        p.last_seen_at,
+        p.session_start,
+        ls.last_finished,
+        (ls.started IS NOT NULL
+          AND p.synced_at >= ls.started
+          AND p.last_seen_at IS NOT NULL
+          AND extract(epoch FROM COALESCE(p.observed_at, p.synced_at) - p.last_seen_at)
+                <= ${ONLINE_LAG_SECONDS}
+        ) AS is_online,
+        today.seconds_today
+      FROM players p
+      CROSS JOIN ls
+      CROSS JOIN today
+      WHERE p.player_id = ${playerId}
+      LIMIT 1
+    `),
+    db.execute(sql`
+      SELECT
+        session_start,
+        max(seen_at) AS session_end,
+        round(extract(epoch FROM max(seen_at) - session_start))::int AS duration_s
+      FROM player_presence
+      WHERE player_id = ${playerId}
+      GROUP BY session_start
+      HAVING max(seen_at) > session_start
+      ORDER BY session_start DESC
+      LIMIT 6
+    `),
+  ]);
+
+  const secsByHour = Array<number>(24).fill(0);
+  for (const r of hourRes.rows) {
+    const hr = Number(r.hr);
+    if (hr >= 0 && hr <= 23) secsByHour[hr] = Math.max(0, Number(r.secs ?? 0));
+  }
+
+  const summary = summarizeScheduleFromHours(secsByHour);
+  const hoursOfDay = secsByHour.map((secs, hour) => ({
+    hour,
+    minutes: Math.round(secs / 60),
+  }));
+
+  const totalSecs = secsByHour.reduce((a, b) => a + b, 0);
+  const pct = (slice: number[]) =>
+    totalSecs > 0
+      ? Math.round((slice.reduce((a, b) => a + b, 0) / totalSecs) * 100)
+      : 0;
+
+  const shifts = {
+    madrugada: pct(secsByHour.slice(0, 6)),
+    manana: pct(secsByHour.slice(6, 12)),
+    tarde: pct(secsByHour.slice(12, 19)),
+    noche: pct(secsByHour.slice(19, 24)),
+  };
+
+  const st = statusRes.rows[0] ?? {};
+  const lastFinished = toIso(st.last_finished);
+  const stale =
+    !lastFinished || Date.now() - Date.parse(lastFinished) > STALE_SCAN_MINUTES * 60_000;
+  const online = !stale && Boolean(st.is_online);
+  const lastSeenAt = toIso(st.last_seen_at);
+  const sessionStart = online ? toIso(st.session_start) : null;
+  const sessionSeconds =
+    online && sessionStart && lastSeenAt
+      ? Math.max(0, Math.round((Date.parse(lastSeenAt) - Date.parse(sessionStart)) / 1000))
+      : null;
+
+  const recentSessions = sessionsRes.rows
+    .map((r) => {
+      const start = toIso(r.session_start);
+      const end = toIso(r.session_end);
+      if (!start || !end) return null;
+      return {
+        start,
+        end,
+        durationSeconds: Math.max(60, Number(r.duration_s ?? 0)),
+        ongoing: Boolean(online && sessionStart && Date.parse(start) === Date.parse(sessionStart)),
+      };
+    })
+    .filter((s): s is NonNullable<typeof s> => s !== null);
+
+  return {
+    summary,
+    online,
+    secondsToday: Math.max(0, Math.round(Number(st.seconds_today ?? 0))),
+    sessionStart,
+    sessionSeconds,
+    hoursOfDay,
+    shifts,
+    recentSessions,
+  };
 }

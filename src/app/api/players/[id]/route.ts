@@ -1,4 +1,8 @@
-import { getPlayerBuckets, resolveTimeZone } from "@/lib/stats";
+import {
+  getPlayerBuckets,
+  getPlayerScheduleDetail,
+  resolveTimeZone,
+} from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
 
@@ -11,11 +15,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   try {
     const { searchParams } = new URL(request.url);
     const timeZone = await resolveTimeZone(searchParams.get("tz"));
-    const [hours, days] = await Promise.all([
-      getPlayerBuckets(Number(id), timeZone, "hour", 24),
-      getPlayerBuckets(Number(id), timeZone, "day", 30),
+    const playerId = Number(id);
+    const [hours, days, schedule] = await Promise.all([
+      getPlayerBuckets(playerId, timeZone, "hour", 24),
+      getPlayerBuckets(playerId, timeZone, "day", 30),
+      getPlayerScheduleDetail(playerId, timeZone),
     ]);
-    return Response.json({ timeZone, hours, days }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json(
+      { timeZone, hours, days, schedule },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   } catch (err) {
     console.error("[grindhero] /api/players", err);
     return Response.json({ error: "No se pudo cargar el historial." }, { status: 500 });

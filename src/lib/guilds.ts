@@ -17,7 +17,11 @@ import {
   SERVER_NAME,
 } from "@/lib/grindhero";
 import { runInBackground } from "@/lib/background";
-import { getRateReadings } from "@/lib/stats";
+import {
+  getAllPlayersScheduleMap,
+  getRateReadings,
+  type PlayScheduleBrief,
+} from "@/lib/stats";
 
 /** Refresh the PvP guild directory in the background every 30 minutes. */
 const GUILD_LIST_TTL_MS = 30 * 60_000;
@@ -62,6 +66,7 @@ export type GuildMemberRow = {
   weekLevels: number | null;
   monthLevels: number | null;
   trackedSince: string | null;
+  schedule?: PlayScheduleBrief | null;
 };
 
 export type GuildHourBucket = {
@@ -964,7 +969,8 @@ export async function getGuildReport(
       : 0;
   const hasWindow = windowMs > 0;
 
-  const [meta, memberRows, hourRows, recentEventRows, [lastSuccess]] = await Promise.all([
+  const [meta, memberRows, hourRows, recentEventRows, [lastSuccess], scheduleMap] =
+    await Promise.all([
     db.execute(sql`
       SELECT
         (date_trunc('day',   now() AT TIME ZONE ${tz}) AT TIME ZONE ${tz}) AS day_start,
@@ -1126,6 +1132,7 @@ export async function getGuildReport(
       .where(sql`${syncRuns.status} = 'success'`)
       .orderBy(desc(syncRuns.startedAt))
       .limit(1),
+    getAllPlayersScheduleMap(timeZone),
   ]);
 
   const nowMs = Date.now();
@@ -1133,11 +1140,12 @@ export async function getGuildReport(
   const m = meta.rows[0] ?? {};
 
   const members: GuildMemberRow[] = memberRows.rows.map((r) => {
+    const id = Number(r.player_id);
     const inRanking = r.rank != null;
     const rateGain = toNum(r.rate_gain);
     const recentGain = toNum(r.recent_gain);
     return {
-      id: Number(r.player_id),
+      id,
       name: String(inRanking && r.ranked_name ? r.ranked_name : r.roster_name),
       role: Number(r.role),
       joinedAt: toIso(r.joined_at),
@@ -1161,6 +1169,7 @@ export async function getGuildReport(
       weekLevels: inRanking ? (toNum(r.week_levels) ?? 0) : null,
       monthLevels: inRanking ? (toNum(r.month_levels) ?? 0) : null,
       trackedSince: inRanking ? toIso(r.first_at) : null,
+      schedule: scheduleMap.get(id) ?? null,
     };
   });
 
