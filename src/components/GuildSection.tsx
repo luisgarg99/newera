@@ -81,6 +81,7 @@ function toPlayerRow(m: GuildMemberRow): PlayerRow {
     week: m.week ?? 0,
     month: m.month ?? 0,
     trackedSince: m.trackedSince,
+    schedule: m.schedule,
   };
 }
 
@@ -1297,6 +1298,11 @@ export function GuildSection({
                                   {` · #${formatNumber(m.rank)} global`}
                                 </span>
                               )}
+                              {m.schedule && (
+                                <span className="whitespace-nowrap text-gold/85">
+                                  {` · ${m.schedule.range} (${m.schedule.period})`}
+                                </span>
+                              )}
                               {m.active && (
                                 <span className="whitespace-nowrap text-gain">
                                   {" · "}subiendo ahora
@@ -1397,6 +1403,11 @@ export function GuildSection({
                                   className={`ml-1 font-medium whitespace-nowrap ${gainTone(lvlDelta)}`}
                                 >
                                   ({lvlDelta > 0 ? `+${lvlDelta}` : lvlDelta} nv.)
+                                </span>
+                              )}
+                              {m.schedule && (
+                                <span className="block text-xs text-gold/90">
+                                  Horario: {m.schedule.range} ({m.schedule.period})
                                 </span>
                               )}
                               {m.active && (

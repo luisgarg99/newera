@@ -63,6 +63,7 @@ function toPlayerRow(p: OnlinePlayer, fromBoard: PlayerRow | undefined): PlayerR
       week: 0,
       month: 0,
       trackedSince: null,
+      schedule: p.schedule,
     }
   );
 }
@@ -692,6 +693,11 @@ export function OnlineSection({ timeZone, now, boardPlayers, onSelectPlayer }: P
                         <span className="mt-0.5 block truncate text-sm text-dim">
                           {classLabel(p.classId)} · Nv. {formatNumber(p.level)}
                           {p.guildName && <span className="text-fg/80"> · {p.guildName}</span>}
+                          {p.schedule && (
+                            <span className="text-gold/85">
+                              {` · ${p.schedule.range} (${p.schedule.period})`}
+                            </span>
+                          )}
                         </span>
                       </td>
                       <td className="px-3 py-3 text-sm whitespace-nowrap">
@@ -785,6 +791,11 @@ export function OnlineSection({ timeZone, now, boardPlayers, onSelectPlayer }: P
                             {classLabel(p.classId)} · Nv. {formatNumber(p.level)}
                             {p.guildName && ` · ${p.guildName}`}
                           </span>
+                          {p.schedule && (
+                            <span className="block text-xs text-gold/90">
+                              Horario: {p.schedule.range} ({p.schedule.period})
+                            </span>
+                          )}
                         </span>
                         <span className="shrink-0 text-right">
                           <span className="block text-xs text-dim">Hoy</span>

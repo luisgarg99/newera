@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DeathsSection } from "@/components/DeathsSection";
 import { ExperienceMap } from "@/components/ExperienceMap";
 import { GuildSection } from "@/components/GuildSection";
 import { OnlineSection } from "@/components/OnlineSection";
@@ -23,7 +24,7 @@ import type { CronStatus } from "@/lib/cron-log";
 import type { Leaderboard, PlayerRow } from "@/lib/stats";
 
 type Board = Leaderboard & { sync: { running: boolean; page: number; totalPages: number } };
-type ActiveView = "general" | "guilds" | "online" | "map" | "titles";
+type ActiveView = "general" | "guilds" | "online" | "deaths" | "map" | "titles";
 type PeriodKey = "day" | "week" | "month";
 type SortKey = "rank" | "perHour" | PeriodKey;
 type Sort = { key: SortKey; dir: "asc" | "desc" };
@@ -145,6 +146,8 @@ export function Dashboard() {
         setActiveView("guilds");
       } else if (params.get("vista") === "en-linea") {
         setActiveView("online");
+      } else if (params.get("vista") === "muertes") {
+        setActiveView("deaths");
       } else if (params.get("vista") === "mapa") {
         setActiveView("map");
       } else if (params.get("vista") === "titulos") {
@@ -166,6 +169,7 @@ export function Dashboard() {
       url.searchParams.delete("gremio");
       url.searchParams.delete("modo");
       if (next === "online") url.searchParams.set("vista", "en-linea");
+      else if (next === "deaths") url.searchParams.set("vista", "muertes");
       else if (next === "map") url.searchParams.set("vista", "mapa");
       else if (next === "titles") url.searchParams.set("vista", "titulos");
       else url.searchParams.delete("vista");
@@ -412,13 +416,14 @@ export function Dashboard() {
         <div
           role="tablist"
           aria-label="Vistas del monitor"
-          className="mt-7 flex justify-between gap-2 border-b border-line sm:justify-start sm:gap-7"
+          className="mt-7 flex flex-wrap gap-x-3 gap-y-1 border-b border-line sm:gap-x-6"
         >
           {(
             [
               ["general", "tab-general", "panel-general", "General", "Ranking general"],
               ["guilds", "tab-guilds", "panel-guilds", "Gremios", "Ranking por gremio"],
               ["online", "tab-online", "panel-online", "En línea", "Jugadores en línea"],
+              ["deaths", "tab-deaths", "panel-deaths", "Muertes", "Tracker de muertes"],
               ["map", "tab-map", "panel-map", "Mapa", "Mapa del top 200"],
               ["titles", "tab-titles", "panel-titles", "Títulos", "Títulos y bonos"],
             ] as const
@@ -433,7 +438,7 @@ export function Dashboard() {
                 aria-selected={active}
                 aria-controls={panel}
                 onClick={() => switchView(key)}
-                className={`-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-2 px-0.5 pb-2.5 font-display text-[13px] font-semibold whitespace-nowrap transition-colors sm:gap-2 sm:px-1 sm:text-base ${
+                className={`-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-2 px-0.5 pb-2.5 font-display text-xs font-semibold whitespace-nowrap transition-colors sm:gap-2 sm:px-1 sm:text-base ${
                   active ? "border-gold text-gold" : "border-transparent text-dim hover:text-fg"
                 }`}
               >
@@ -474,6 +479,19 @@ export function Dashboard() {
               now={now}
               boardPlayers={players}
               onSelectPlayer={openPlayerFromGuild}
+            />
+          </div>
+        ) : activeView === "deaths" ? (
+          <div id="panel-deaths" role="tabpanel" aria-labelledby="tab-deaths">
+            <DeathsSection
+              timeZone={timeZone}
+              now={now}
+              boardPlayers={players}
+              onSelectPlayer={openPlayerFromGuild}
+              onInspectGuild={(gid) => {
+                setUrlGuildId(gid);
+                switchView("guilds", gid);
+              }}
             />
           </div>
         ) : activeView === "map" ? (
@@ -865,6 +883,11 @@ export function Dashboard() {
                             <span className="block truncate text-sm text-dim">
                               {classLabel(p.classId)}
                               <span className="lg:hidden"> · Nivel {formatNumber(p.level)}</span>
+                              {p.schedule && (
+                                <span className="text-gold/85">
+                                  {` · ${p.schedule.range} (${p.schedule.period})`}
+                                </span>
+                              )}
                             </span>
                           </td>
                           <td className="hidden px-3 py-3 text-right tabular-nums lg:table-cell">{formatNumber(p.level)}</td>
@@ -913,6 +936,11 @@ export function Dashboard() {
                               <span className="block text-sm text-dim">
                                 {classLabel(p.classId)} · Nivel {formatNumber(p.level)}
                               </span>
+                              {p.schedule && (
+                                <span className="block text-xs text-gold/90">
+                                  Horario: {p.schedule.range} ({p.schedule.period})
+                                </span>
+                              )}
                             </span>
                             <span className="shrink-0 text-right">
                               <span className="block text-xs text-dim">EXP/h</span>
