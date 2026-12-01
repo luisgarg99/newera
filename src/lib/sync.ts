@@ -2,6 +2,7 @@ import { and, desc, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { ensureDatabaseSchema } from "@/db/bootstrap";
 import { runInBackground } from "@/lib/background";
+import { syncDiscordOnlineBoard } from "@/lib/discord";
 import { playerPresence, players, snapshots, syncRuns } from "@/db/schema";
 import { fetchFullRanking } from "@/lib/grindhero";
 import {
@@ -273,6 +274,9 @@ async function performSync(): Promise<SyncResult> {
         })
         .where(eq(syncRuns.id, run.id));
     });
+
+    // Update the live Discord status message in the background if a webhook is configured.
+    runInBackground(() => syncDiscordOnlineBoard());
 
     return {
       status: "success",

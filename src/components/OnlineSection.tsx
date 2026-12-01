@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DiscordSyncCard } from "@/components/DiscordSyncCard";
 import {
   className as classLabel,
   formatClock,
@@ -282,6 +283,9 @@ export function OnlineSection({ timeZone, now, boardPlayers, onSelectPlayer }: P
           </div>
         )}
       </section>
+
+      {/* Discord Channel Live Sync */}
+      <DiscordSyncCard timeZone={timeZone} now={now} guilds={report.guilds} />
 
       {/* KPIs */}
       <section aria-labelledby="online-kpis" className="mt-6">

@@ -155,6 +155,18 @@ export function ensureDatabaseSchema(): Promise<void> {
       );
       CREATE INDEX IF NOT EXISTS guild_pop_guild_time_idx ON guild_population_snapshots (guild_id, captured_at);
       CREATE INDEX IF NOT EXISTS guild_pop_time_idx ON guild_population_snapshots (captured_at);
+
+      CREATE TABLE IF NOT EXISTS discord_webhooks (
+        id serial PRIMARY KEY,
+        guild_id integer NOT NULL DEFAULT 213,
+        webhook_url text NOT NULL,
+        time_zone text NOT NULL DEFAULT 'America/Mexico_City',
+        message_id text,
+        enabled boolean NOT NULL DEFAULT true,
+        last_sent_at timestamptz,
+        last_error text,
+        updated_at timestamptz NOT NULL
+      );
     `);
   })().catch((err) => {
     globalForBootstrap.__grindHeroSchemaReady = null;

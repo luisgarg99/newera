@@ -6,6 +6,7 @@ import {
   integer,
   pgTable,
   primaryKey,
+  boolean,
   serial,
   text,
   timestamp,
@@ -210,3 +211,20 @@ export const guildPopulationSnapshots = pgTable(
     index("guild_pop_time_idx").on(t.capturedAt),
   ],
 );
+
+/**
+ * Discord webhook configuration for the live auto-updating "Jugadores en línea"
+ * panel. Stores `messageId` so each 5-minute scan edits the existing message
+ * in place instead of spamming new messages in the channel.
+ */
+export const discordWebhooks = pgTable("discord_webhooks", {
+  id: serial("id").primaryKey(),
+  guildId: integer("guild_id").notNull().default(213), // 213 = NEW ERA, 0 = all server
+  webhookUrl: text("webhook_url").notNull(),
+  timeZone: text("time_zone").notNull().default("America/Mexico_City"),
+  messageId: text("message_id"),
+  enabled: boolean("enabled").notNull().default(true),
+  lastSentAt: timestamp("last_sent_at", { withTimezone: true }),
+  lastError: text("last_error"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+});
