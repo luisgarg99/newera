@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { ensureDatabaseSchema } from "@/db/bootstrap";
@@ -12,7 +13,8 @@ const WEBHOOK_REGEX =
 
 export type DiscordStatus = {
   configured: boolean;
-  source: "database" | "env" | null;
+  /** Whether an admin password is already configured via env or DB. */
+  passwordRequired: boolean;
   guildId: number;
   guildName: string;
   timeZone: string;
@@ -22,6 +24,62 @@ export type DiscordStatus = {
   lastSentAt: string | null;
   lastError: string | null;
 };
+
+function sha256Hex(value: string): string {
+  return createHash("sha256").update(value.trim(), "utf8").digest("hex");
+}
+
+function safeEqualHex(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  try {
+    return timingSafeEqual(Buffer.from(a, "utf8"), Buffer.from(b, "utf8"));
+  } catch {
+    return false;
+  }
+}
+
+function envAdminHashes(): string[] {
+  const candidates = [
+    process.env.ADMIN_PASSWORD,
+    process.env.DISCORD_ADMIN_PASSWORD,
+    process.env.CRON_SECRET,
+  ]
+    .map((v) => v?.trim())
+    .filter((v): v is string => Boolean(v && v.length > 0));
+  return candidates.map(sha256Hex);
+}
+
+/**
+ * Verifies the owner's password against ADMIN_PASSWORD / CRON_SECRET env vars
+ * or the stored `password_hash` in PostgreSQL.
+ */
+export async function verifyDiscordAdminPassword(
+  candidate: string | undefined | null,
+): Promise<{ valid: boolean; needsInitialSetup: boolean }> {
+  const trimmed = (candidate ?? "").trim();
+  const envHashes = envAdminHashes();
+  const row = await getOrSeedConfig();
+  const dbHash = row?.passwordHash ?? null;
+
+  if (envHashes.length === 0 && !dbHash) {
+    // No password exists yet: require the owner to provide a non-empty password to set it up.
+    return { valid: trimmed.length >= 4, needsInitialSetup: true };
+  }
+
+  if (!trimmed) {
+    return { valid: false, needsInitialSetup: false };
+  }
+
+  const candHash = sha256Hex(trimmed);
+  for (const h of envHashes) {
+    if (safeEqualHex(candHash, h)) return { valid: true, needsInitialSetup: false };
+  }
+  if (dbHash && safeEqualHex(candHash, dbHash)) {
+    return { valid: true, needsInitialSetup: false };
+  }
+
+  return { valid: false, needsInitialSetup: false };
+}
 
 export function normalizeDiscordWebhookUrl(raw: string): string | null {
   const trimmed = raw.trim();
@@ -49,10 +107,6 @@ async function resolveGuildName(guildId: number): Promise<string> {
   return guildId === DEFAULT_GUILD_ID ? "NEW ERA" : `Gremio #${guildId}`;
 }
 
-/**
- * Ensures that if DISCORD_WEBHOOK_URL is set in environment variables and
- * the table is empty, it is seeded automatically.
- */
 async function getOrSeedConfig() {
   await ensureDatabaseSchema();
   const [existing] = await db
@@ -83,12 +137,17 @@ async function getOrSeedConfig() {
   return inserted ?? null;
 }
 
-export async function getDiscordStatus(): Promise<DiscordStatus> {
+export async function getDiscordStatus(options?: {
+  includePrivate?: boolean;
+}): Promise<DiscordStatus> {
   const row = await getOrSeedConfig();
-  if (!row) {
+  const hasEnvPass = envAdminHashes().length > 0;
+  const passwordRequired = hasEnvPass || Boolean(row?.passwordHash);
+
+  if (!row || !row.webhookUrl) {
     return {
       configured: false,
-      source: null,
+      passwordRequired,
       guildId: DEFAULT_GUILD_ID,
       guildName: "NEW ERA",
       timeZone: "America/Mexico_City",
@@ -103,15 +162,15 @@ export async function getDiscordStatus(): Promise<DiscordStatus> {
   const guildName = await resolveGuildName(row.guildId);
   return {
     configured: true,
-    source: process.env.DISCORD_WEBHOOK_URL ? "env" : "database",
+    passwordRequired,
     guildId: row.guildId,
     guildName,
     timeZone: row.timeZone,
-    maskedWebhook: maskWebhookUrl(row.webhookUrl),
-    messageId: row.messageId,
+    maskedWebhook: options?.includePrivate ? maskWebhookUrl(row.webhookUrl) : null,
+    messageId: options?.includePrivate ? row.messageId : null,
     enabled: row.enabled,
     lastSentAt: row.lastSentAt ? row.lastSentAt.toISOString() : null,
-    lastError: row.lastError,
+    lastError: options?.includePrivate ? row.lastError : null,
   };
 }
 
@@ -169,7 +228,6 @@ async function buildOnlineDiscordPayload(guildId: number, timeZone: string) {
       inline: false,
     });
 
-    // Top 5 guild members with most hours played today
     const guildTopToday = guildPlayers
       .filter((p) => p.secondsToday > 0)
       .slice(0, 5);
@@ -203,7 +261,6 @@ async function buildOnlineDiscordPayload(guildId: number, timeZone: string) {
     });
   }
 
-  // Server guilds summary
   const topGuildsOnline = report.guilds.filter((g) => g.online > 0).slice(0, 7);
   if (topGuildsOnline.length > 0) {
     fields.push({
@@ -241,14 +298,12 @@ async function buildOnlineDiscordPayload(guildId: number, timeZone: string) {
 
 /**
  * Posts or edits the live online board message in Discord.
- * If `messageId` exists, edits it in place (`PATCH`) so the channel never gets
- * spammed; if the message was deleted (`404`), creates a new one (`POST ?wait=true`).
  */
 export async function syncDiscordOnlineBoard(options?: {
   forceNewMessage?: boolean;
 }): Promise<{ ok: boolean; messageId: string | null; error?: string }> {
   const row = await getOrSeedConfig();
-  if (!row || !row.enabled) {
+  if (!row || !row.enabled || !row.webhookUrl) {
     return { ok: false, messageId: null, error: "No hay ningún webhook activo." };
   }
 
@@ -265,7 +320,6 @@ export async function syncDiscordOnlineBoard(options?: {
       });
 
       if (patchRes.status === 404) {
-        // Message was deleted in Discord: fall through to create a fresh one.
         messageId = null;
       } else if (!patchRes.ok) {
         const text = await patchRes.text().catch(() => "");
@@ -321,13 +375,30 @@ export async function syncDiscordOnlineBoard(options?: {
 }
 
 export async function saveAndTestDiscordWebhook(input: {
+  password?: string;
   webhookUrl?: string;
   guildId?: number;
   timeZone?: string;
   forceNewMessage?: boolean;
-}): Promise<{ ok: boolean; status: DiscordStatus; error?: string }> {
+}): Promise<{ ok: boolean; unauthorized?: boolean; status: DiscordStatus; error?: string }> {
   await ensureDatabaseSchema();
+  const auth = await verifyDiscordAdminPassword(input.password);
+  if (!auth.valid) {
+    return {
+      ok: false,
+      unauthorized: true,
+      status: await getDiscordStatus({ includePrivate: false }),
+      error: auth.needsInitialSetup
+        ? "Define una contraseña de dueño de al menos 4 caracteres."
+        : "Contraseña de dueño incorrecta.",
+    };
+  }
+
   const existing = await getOrSeedConfig();
+  const newPasswordHash =
+    auth.needsInitialSetup && input.password
+      ? sha256Hex(input.password)
+      : (existing?.passwordHash ?? null);
 
   const resolvedTz = await resolveTimeZone(
     input.timeZone ?? existing?.timeZone ?? "America/Mexico_City",
@@ -345,7 +416,7 @@ export async function saveAndTestDiscordWebhook(input: {
     if (!parsed) {
       return {
         ok: false,
-        status: await getDiscordStatus(),
+        status: await getDiscordStatus({ includePrivate: true }),
         error:
           "La URL no es un Webhook válido de Discord. Debe empezar por https://discord.com/api/webhooks/...",
       };
@@ -357,7 +428,7 @@ export async function saveAndTestDiscordWebhook(input: {
   if (!cleanUrl) {
     return {
       ok: false,
-      status: await getDiscordStatus(),
+      status: await getDiscordStatus({ includePrivate: true }),
       error: "Pega primero la URL del Webhook de tu canal de Discord.",
     };
   }
@@ -370,6 +441,7 @@ export async function saveAndTestDiscordWebhook(input: {
         webhookUrl: cleanUrl,
         guildId,
         timeZone: resolvedTz,
+        passwordHash: newPasswordHash,
         messageId: urlChanged ? null : existing.messageId,
         enabled: true,
         updatedAt: now,
@@ -380,6 +452,7 @@ export async function saveAndTestDiscordWebhook(input: {
       webhookUrl: cleanUrl,
       guildId,
       timeZone: resolvedTz,
+      passwordHash: newPasswordHash,
       enabled: true,
       updatedAt: now,
     });
@@ -388,7 +461,7 @@ export async function saveAndTestDiscordWebhook(input: {
   const syncRes = await syncDiscordOnlineBoard({
     forceNewMessage: Boolean(input.forceNewMessage || urlChanged),
   });
-  const status = await getDiscordStatus();
+  const status = await getDiscordStatus({ includePrivate: true });
 
   return {
     ok: syncRes.ok,
@@ -397,8 +470,23 @@ export async function saveAndTestDiscordWebhook(input: {
   };
 }
 
-export async function deleteDiscordWebhook(): Promise<DiscordStatus> {
+export async function deleteDiscordWebhook(
+  password: string | undefined,
+): Promise<{ ok: boolean; unauthorized?: boolean; status: DiscordStatus; error?: string }> {
   await ensureDatabaseSchema();
+  const auth = await verifyDiscordAdminPassword(password);
+  if (!auth.valid) {
+    return {
+      ok: false,
+      unauthorized: true,
+      status: await getDiscordStatus({ includePrivate: false }),
+      error: "Contraseña de dueño incorrecta.",
+    };
+  }
+
   await db.delete(discordWebhooks);
-  return getDiscordStatus();
+  return {
+    ok: true,
+    status: await getDiscordStatus({ includePrivate: true }),
+  };
 }

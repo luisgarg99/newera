@@ -162,11 +162,13 @@ export function ensureDatabaseSchema(): Promise<void> {
         webhook_url text NOT NULL,
         time_zone text NOT NULL DEFAULT 'America/Mexico_City',
         message_id text,
+        password_hash text,
         enabled boolean NOT NULL DEFAULT true,
         last_sent_at timestamptz,
         last_error text,
         updated_at timestamptz NOT NULL
       );
+      ALTER TABLE discord_webhooks ADD COLUMN IF NOT EXISTS password_hash text;
     `);
   })().catch((err) => {
     globalForBootstrap.__grindHeroSchemaReady = null;

@@ -223,6 +223,7 @@ export const discordWebhooks = pgTable("discord_webhooks", {
   webhookUrl: text("webhook_url").notNull(),
   timeZone: text("time_zone").notNull().default("America/Mexico_City"),
   messageId: text("message_id"),
+  passwordHash: text("password_hash"),
   enabled: boolean("enabled").notNull().default(true),
   lastSentAt: timestamp("last_sent_at", { withTimezone: true }),
   lastError: text("last_error"),
