@@ -200,7 +200,7 @@ async function buildOnlineDiscordPayload(guildId: number, timeZone: string) {
 
   const formatPlayerLine = (
     p: (typeof report.players)[number],
-    includeGuild: boolean,
+    bullet = "🟢",
   ) => {
     const ses =
       p.sessionSeconds && p.sessionSeconds >= 60
@@ -208,87 +208,129 @@ async function buildOnlineDiscordPayload(guildId: number, timeZone: string) {
         : "recién conectado";
     const today =
       p.secondsToday > 0 ? ` · hoy **${formatDuration(p.secondsToday)}**` : "";
-    const gTag = includeGuild && p.guildName ? ` [${p.guildName}]` : "";
-    return `🟢 **${p.name}**${gTag} (${classLabel(p.classId)} Nv. ${formatNumber(p.level)}) — ${ses}${today}`;
+    return `${bullet} **${p.name}** (${classLabel(p.classId)} Nv. ${formatNumber(p.level)}) — ${ses}${today}`;
+  };
+
+  const fitLines = (lines: string[], maxChars = 980): string => {
+    const out: string[] = [];
+    let len = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const next = lines[i];
+      if (len + next.length + 1 > maxChars) {
+        const remaining = lines.length - i;
+        out.push(`*…y ${remaining} más en línea.*`);
+        break;
+      }
+      out.push(next);
+      len += next.length + 1;
+    }
+    return out.join("\n");
   };
 
   const fields: Array<{ name: string; value: string; inline?: boolean }> = [];
 
+  // 1. Highlighted guild first (e.g. NEW ERA) when guildId > 0
   if (guildId > 0) {
-    const lines = guildOnline.slice(0, 15).map((p) => formatPlayerLine(p, false));
-    if (guildOnline.length > 15) {
-      lines.push(`*…y ${guildOnline.length - 15} miembros más en línea.*`);
-    }
+    const lines = guildOnline.map((p) => formatPlayerLine(p, "🟢"));
     fields.push({
-      name: `🛡️ ${guildName} en línea ahora (${guildOnline.length})`,
+      name: `🛡️ ${guildName} en línea (${guildOnline.length})`,
       value:
         lines.length > 0
-          ? lines.join("\n").slice(0, 1020)
-          : "Ningún miembro del gremio aparece en línea en esta lectura.",
-      inline: false,
-    });
-
-    const guildTopToday = guildPlayers
-      .filter((p) => p.secondsToday > 0)
-      .slice(0, 5);
-    if (guildTopToday.length > 0) {
-      fields.push({
-        name: `⏱️ Más horas jugadas hoy en ${guildName}`,
-        value: guildTopToday
-          .map(
-            (p, i) =>
-              `**${i + 1}.** ${p.name} — **${formatDuration(p.secondsToday)}** ${
-                p.online ? "🟢" : "⚫"
-              }`,
-          )
-          .join("\n")
-          .slice(0, 1020),
-        inline: false,
-      });
-    }
-  } else {
-    const lines = allOnline.slice(0, 15).map((p) => formatPlayerLine(p, true));
-    if (allOnline.length > 15) {
-      lines.push(`*…y ${allOnline.length - 15} jugadores más en línea.*`);
-    }
-    fields.push({
-      name: `🟢 Jugadores en línea en Endora PvP (${allOnline.length})`,
-      value:
-        lines.length > 0
-          ? lines.join("\n").slice(0, 1020)
-          : "Nadie conectado en la última lectura.",
+          ? fitLines(lines)
+          : "Ningún miembro de tu gremio aparece en línea en esta lectura.",
       inline: false,
     });
   }
 
-  const topGuildsOnline = report.guilds.filter((g) => g.online > 0).slice(0, 7);
-  if (topGuildsOnline.length > 0) {
+  // 2. Group all other online players by their guild (largest online count first)
+  const otherOnline =
+    guildId > 0
+      ? allOnline.filter((p) => p.guildId !== guildId)
+      : allOnline;
+
+  const byOtherGuild = new Map<
+    string,
+    { id: number | null; name: string; players: typeof allOnline }
+  >();
+
+  for (const p of otherOnline) {
+    const key = p.guildId != null ? String(p.guildId) : "none";
+    let group = byOtherGuild.get(key);
+    if (!group) {
+      group = {
+        id: p.guildId,
+        name: p.guildName ?? "Sin gremio",
+        players: [],
+      };
+      byOtherGuild.set(key, group);
+    }
+    group.players.push(p);
+  }
+
+  const sortedOtherGuilds = [...byOtherGuild.values()].sort((a, b) => {
+    // Keep named guilds ahead of "Sin gremio", then sort by online count desc
+    if ((a.id != null) !== (b.id != null)) return a.id != null ? -1 : 1;
+    return (
+      b.players.length - a.players.length ||
+      a.name.localeCompare(b.name, "es")
+    );
+  });
+
+  if (sortedOtherGuilds.length === 0) {
     fields.push({
-      name: `🌐 Conectados por gremio (${report.summary.onlineNow} en el servidor)`,
-      value: topGuildsOnline
-        .map((g) => `**${g.name}:** ${g.online}`)
-        .join(" · ")
-        .slice(0, 1020),
+      name: "⚔️ Otros gremios en línea (0)",
+      value: "Ningún jugador de otros gremios aparece en línea en este momento.",
       inline: false,
     });
+  } else {
+    // Show up to 14 individual rival guild fields, and bundle any remaining smaller guilds
+    const MAX_RIVAL_FIELDS = 14;
+    const directGuilds = sortedOtherGuilds.slice(0, MAX_RIVAL_FIELDS);
+    const overflowGuilds = sortedOtherGuilds.slice(MAX_RIVAL_FIELDS);
+
+    for (const g of directGuilds) {
+      const icon = g.id != null ? "⚔️" : "👤";
+      const lines = g.players
+        .sort(
+          (a, b) =>
+            b.level - a.level || b.secondsToday - a.secondsToday,
+        )
+        .map((p) => formatPlayerLine(p, "•"));
+      fields.push({
+        name: `${icon} ${g.name} (${g.players.length} en línea)`,
+        value: fitLines(lines),
+        inline: false,
+      });
+    }
+
+    if (overflowGuilds.length > 0) {
+      const extraLines = overflowGuilds.flatMap((g) =>
+        g.players.map(
+          (p) =>
+            `• **[${g.name}] ${p.name}** (${classLabel(p.classId)} Nv. ${formatNumber(p.level)}) — hoy **${formatDuration(p.secondsToday)}**`,
+        ),
+      );
+      fields.push({
+        name: `🌐 Otros gremios (${overflowGuilds.reduce((s, g) => s + g.players.length, 0)} en línea)`,
+        value: fitLines(extraLines),
+        inline: false,
+      });
+    }
   }
 
   return {
     username: "Monitor Grind Hero PvP",
     embeds: [
       {
-        title:
-          guildId > 0
-            ? `🟢 ${guildName} — Jugadores en línea · Endora (PvP)`
-            : "🟢 Jugadores en línea · Endora (PvP)",
+        title: `🟢 Jugadores en línea por gremio · Endora (PvP)`,
         description:
           guildId > 0
-            ? `Estado en vivo de **${guildName}** (${guildOnline.length} en línea) y del servidor **Endora (PvP)** (${report.summary.onlineNow} conectados · ${report.summary.playedToday} jugaron hoy).`
-            : `Hay **${report.summary.onlineNow}** jugadores en línea ahora mismo y **${report.summary.playedToday}** han jugado hoy en **Endora (PvP)**.`,
+            ? `**${report.summary.onlineNow}** jugadores en línea en el servidor (**${guildOnline.length}** de **${guildName}** y **${otherOnline.length}** de otros gremios) · **${report.summary.playedToday}** han jugado hoy.`
+            : `**${report.summary.onlineNow}** jugadores en línea ahora mismo repartidos en **${sortedOtherGuilds.length}** gremios · **${report.summary.playedToday}** han jugado hoy.`,
         color: guildOnline.length > 0 ? 0x62d391 : 0xe9b44c,
         fields,
         footer: {
-          text: `Se actualiza solo cada 5 min · Zona horaria: ${timeZone}`,
+          text: `Se actualiza solo cada 5 min en este mismo mensaje · Zona horaria: ${timeZone}`,
         },
         timestamp: report.tracking.lastScanAt ?? new Date().toISOString(),
       },
