@@ -3,7 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { ensureDatabaseSchema } from "@/db/bootstrap";
 import { discordWebhooks, guilds } from "@/db/schema";
-import { className as classLabel, formatDuration, formatNumber } from "@/lib/format";
+import { className as classLabel } from "@/lib/format";
 import { DEFAULT_GUILD_ID } from "@/lib/grindhero";
 import { getOnlineReport } from "@/lib/online";
 import { resolveTimeZone } from "@/lib/stats";
@@ -198,18 +198,26 @@ async function buildOnlineDiscordPayload(guildId: number, timeZone: string) {
         b.level - a.level,
     );
 
-  const formatPlayerLine = (
-    p: (typeof report.players)[number],
-    bullet = "🟢",
-  ) => {
-    const ses =
-      p.sessionSeconds && p.sessionSeconds >= 60
-        ? `sesión ${formatDuration(p.sessionSeconds)}`
-        : "recién conectado";
-    const today =
-      p.secondsToday > 0 ? ` · hoy **${formatDuration(p.secondsToday)}**` : "";
-    return `${bullet} **${p.name}** (${classLabel(p.classId)} Nv. ${formatNumber(p.level)}) — ${ses}${today}`;
+  const shortPlayTime = (seconds: number): string => {
+    const s = Math.max(0, Math.round(seconds));
+    if (s < 60) return "<1m";
+    const mins = Math.floor(s / 60);
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (h === 0) return `${m}m`;
+    return m === 0 ? `${h}h` : `${h}h ${String(m).padStart(2, "0")}m`;
   };
+
+  // Single-line compact member row (~36–44 chars) that never wraps in Discord:
+  // > `Nv.681` **Nombre** · Guardabosques · `1h 25m`
+  const formatPlayerLine = (p: (typeof report.players)[number]) => {
+    const activeSecs = Math.max(p.secondsToday, p.sessionSeconds ?? 0);
+    const timeTag = shortPlayTime(activeSecs);
+    return `> \`Nv.${p.level}\` **${p.name}** · ${classLabel(p.classId)} · \`${timeTag}\``;
+  };
+
+  const formatClanHeader = (icon: string, name: string, count: number) =>
+    `\u200b\n${icon} ━━ 【 ${name.toUpperCase()} 】 · ${count} EN LÍNEA ━━`;
 
   const fitLines = (lines: string[], maxChars = 980): string => {
     const out: string[] = [];
@@ -218,7 +226,7 @@ async function buildOnlineDiscordPayload(guildId: number, timeZone: string) {
       const next = lines[i];
       if (len + next.length + 1 > maxChars) {
         const remaining = lines.length - i;
-        out.push(`*…y ${remaining} más en línea.*`);
+        out.push(`> *…y ${remaining} más en línea.*`);
         break;
       }
       out.push(next);
@@ -231,13 +239,13 @@ async function buildOnlineDiscordPayload(guildId: number, timeZone: string) {
 
   // 1. Highlighted guild first (e.g. NEW ERA) when guildId > 0
   if (guildId > 0) {
-    const lines = guildOnline.map((p) => formatPlayerLine(p, "🟢"));
+    const lines = guildOnline.map((p) => formatPlayerLine(p));
     fields.push({
-      name: `🛡️ ${guildName} en línea (${guildOnline.length})`,
+      name: formatClanHeader("🛡️", guildName, guildOnline.length),
       value:
         lines.length > 0
           ? fitLines(lines)
-          : "Ningún miembro de tu gremio aparece en línea en esta lectura.",
+          : "> *Ningún miembro en línea en esta lectura.*",
       inline: false,
     });
   }
@@ -278,12 +286,11 @@ async function buildOnlineDiscordPayload(guildId: number, timeZone: string) {
 
   if (sortedOtherGuilds.length === 0) {
     fields.push({
-      name: "⚔️ Otros gremios en línea (0)",
-      value: "Ningún jugador de otros gremios aparece en línea en este momento.",
+      name: formatClanHeader("⚔️", "Otros gremios", 0),
+      value: "> *Ningún jugador de otros gremios en línea.*",
       inline: false,
     });
   } else {
-    // Show up to 14 individual rival guild fields, and bundle any remaining smaller guilds
     const MAX_RIVAL_FIELDS = 14;
     const directGuilds = sortedOtherGuilds.slice(0, MAX_RIVAL_FIELDS);
     const overflowGuilds = sortedOtherGuilds.slice(MAX_RIVAL_FIELDS);
@@ -295,23 +302,24 @@ async function buildOnlineDiscordPayload(guildId: number, timeZone: string) {
           (a, b) =>
             b.level - a.level || b.secondsToday - a.secondsToday,
         )
-        .map((p) => formatPlayerLine(p, "•"));
+        .map((p) => formatPlayerLine(p));
       fields.push({
-        name: `${icon} ${g.name} (${g.players.length} en línea)`,
+        name: formatClanHeader(icon, g.name, g.players.length),
         value: fitLines(lines),
         inline: false,
       });
     }
 
     if (overflowGuilds.length > 0) {
+      const extraCount = overflowGuilds.reduce((s, g) => s + g.players.length, 0);
       const extraLines = overflowGuilds.flatMap((g) =>
         g.players.map(
           (p) =>
-            `• **[${g.name}] ${p.name}** (${classLabel(p.classId)} Nv. ${formatNumber(p.level)}) — hoy **${formatDuration(p.secondsToday)}**`,
+            `> \`Nv.${p.level}\` **[${g.name}] ${p.name}** · ${classLabel(p.classId)} · \`${shortPlayTime(Math.max(p.secondsToday, p.sessionSeconds ?? 0))}\``,
         ),
       );
       fields.push({
-        name: `🌐 Otros gremios (${overflowGuilds.reduce((s, g) => s + g.players.length, 0)} en línea)`,
+        name: formatClanHeader("🌐", "Otros gremios", extraCount),
         value: fitLines(extraLines),
         inline: false,
       });
