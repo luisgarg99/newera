@@ -6,8 +6,8 @@
  * logged out.
  */
 
-/** Max age of `lastSeenAt` at read time for a character to count as online. */
-export const ONLINE_LAG_SECONDS = 270;
+/** Max age of `lastSeenAt` at read time (180 s = 3 min) for a character to count as online. */
+export const ONLINE_LAG_SECONDS = 180;
 
 /** Two consecutive saves further apart than this never belong to one session. */
 export const SESSION_GAP_MINUTES = 20;

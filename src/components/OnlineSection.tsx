@@ -864,12 +864,17 @@ export function OnlineSection({ timeZone, now, boardPlayers, onSelectPlayer }: P
         )}
 
         <p className="mt-6 text-sm text-pretty text-dim">
-          Cómo se mide: mientras un personaje está conectado, el juego actualiza su «visto por
-          última vez» cada 2–3 minutos, aunque esté quieto. En cada lectura, quien tiene ese dato
-          de hace menos de {Math.round(report.config.onlineLagSeconds / 60 * 10) / 10} min cuenta
-          como en línea, y las horas suman los tramos entre actualizaciones seguidas (una
-          desconexión detectada corta la sesión). Incluye a los 1.000 jugadores del ranking de
-          experiencia del servidor.
+          Cómo se mide: en cada lectura, los jugadores con «visto hace» de{" "}
+          <strong className="font-medium text-fg">
+            {Math.round(report.config.onlineLagSeconds / 60)} minutos o menos
+          </strong>{" "}
+          cuentan como <span className="text-gain">en línea</span>, y los que superan los{" "}
+          <strong className="font-medium text-fg">
+            {Math.round(report.config.onlineLagSeconds / 60)} minutos
+          </strong>{" "}
+          se marcan como desconectados. Las horas jugadas suman los tramos entre actualizaciones
+          seguidas y una desconexión detectada corta la sesión. Incluye a los 1.000 jugadores del
+          ranking de experiencia del servidor.
         </p>
       </section>
     </div>
